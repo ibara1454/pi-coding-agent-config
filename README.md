@@ -170,22 +170,11 @@ This table highlights the Pi packages in `apps/`.
 
 ## Validation
 
-Run lint, type checking, and Fallow through Turborepo:
+Run all lint and type-check tasks through Turborepo:
 
 ```bash
 bun run check
 ```
-
-Run Fallow alone:
-
-```bash
-bun run fallow
-```
-
-Fallow compares changes against `origin/main`, including uncommitted work.
-It rejects new dead code, new duplication, and new or worsened complexity.
-Tests count as consumers for dead-code analysis but are excluded from
-complexity and duplication checks.
 
 Check formatting, import organization, and the lint policy in [`biome.jsonc`](biome.jsonc)
 ([rule policy and explanations](docs/lint-policy.md)):
