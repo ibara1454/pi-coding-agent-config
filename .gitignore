@@ -1,5 +1,6 @@
 node_modules/
 .turbo/
+.fallow/
 coverage/
 # Local npm configuration may contain authentication tokens.
 .npmrc

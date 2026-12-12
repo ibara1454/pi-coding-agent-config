@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/fallow/schema.json",
+  "ignorePatterns": ["config/pi/**"],
+  "production": {
+    "health": true,
+    "dupes": true,
+    "ignore": ["**/test/**", "libs/biome-rules/src/test-utils.ts"]
+  },
+  "audit": {
+    "gate": "new-only",
+    "worsened": "error",
+    "failOnWarnings": true,
+    "css": false,
+    // Check duplication across all production code, not just the diff.
+    "dupes": false
+  },
+  "duplicates": { "threshold": 0.5 }
+}
