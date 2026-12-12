@@ -21,10 +21,12 @@
     "@earendil-works/pi-tui": "1.5.2",
     "@types/bun": "1.4.4",
     "biome-rules": "workspace:*",
+    "fallow": "3.57.0",
     "turbo": "^2.11.11"
   },
   "scripts": {
-    "check": "turbo run lint typecheck",
+    "check": "turbo run lint typecheck fallow",
+    "fallow": "fallow audit --base origin/main",
     "lint": "turbo run lint",
     "lint:fix": "turbo run lint:fix",
     "test": "turbo run test",

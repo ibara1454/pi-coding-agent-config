@@ -20,7 +20,7 @@ main();
  * @example
  * ```ts
  * import { expect, it } from "bun:test";
- * import { lintRule } from "./test-utils";
+ * import { lintRule } from "./test/test-utils.ts";
  *
  * it("should highlight private methods and allow public methods", () => {
  *   const invalid = "class Example { private méthode() {} }";
@@ -39,12 +39,12 @@ export function lintRule(rule: string, source: string) {
   for (const filename of ["package.json", "biome-manifest.json"]) {
     files.insert(
       `${packagePath}/${filename}`,
-      readFileSync(new URL(`../${filename}`, import.meta.url)),
+      readFileSync(new URL(`../../${filename}`, import.meta.url)),
     );
   }
   files.insert(
     `${packagePath}/src/${rule}.grit`,
-    readFileSync(new URL(`${rule}.grit`, import.meta.url)),
+    readFileSync(new URL(`../${rule}.grit`, import.meta.url)),
   );
   using workspace = Workspace.withFileSystem(files);
   const { projectKey } = workspace.openProject({

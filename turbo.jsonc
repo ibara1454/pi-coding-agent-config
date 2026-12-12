@@ -12,6 +12,10 @@
     "tsconfig.base.json"
   ],
   "tasks": {
+    "//#fallow": {
+      // The same files can pass or fail against different Git history.
+      "cache": false
+    },
     "lint": {
       "cache": true,
       "outputs": []

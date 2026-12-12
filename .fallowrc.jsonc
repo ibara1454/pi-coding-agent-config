@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/fallow/schema.json",
+  "ignorePatterns": ["config/pi/**"],
+  "production": {
+    "health": true,
+    "dupes": true
+  },
+  "audit": {
+    "gate": "new-only",
+    "worsened": "error",
+    "failOnWarnings": true,
+    "css": false
+  }
+}
