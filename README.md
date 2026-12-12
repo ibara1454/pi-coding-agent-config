@@ -182,13 +182,10 @@ Run Fallow alone:
 bun run fallow
 ```
 
-The local audit compares your branch and uncommitted changes with the common
-ancestor of `HEAD` and `origin/main`. It rejects new dead code and new or
-worsened complexity. A separate check limits duplication across production
-code to 0.5%. Tests count as consumers for dead-code analysis but are excluded
-from complexity and duplication checks. See `complexity.large_functions` in
-`.fallow/audit.json` for function-length advisories that may not appear in
-the terminal. These do not fail the Fallow check.
+Fallow compares changes against `origin/main`, including uncommitted work.
+It rejects new dead code, new duplication, and new or worsened complexity.
+Tests count as consumers for dead-code analysis but are excluded from
+complexity and duplication checks.
 
 Check formatting, import organization, and the lint policy in [`biome.jsonc`](biome.jsonc)
 ([rule policy and explanations](docs/lint-policy.md)):

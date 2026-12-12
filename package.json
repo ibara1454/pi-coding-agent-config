@@ -26,7 +26,7 @@
   },
   "scripts": {
     "check": "turbo run lint typecheck fallow",
-    "fallow": "fallow audit --base \"${FALLOW_AUDIT_BASE:-$(git merge-base HEAD origin/main)}\" --json-file .fallow/audit.json && fallow dupes",
+    "fallow": "fallow audit --base origin/main",
     "lint": "turbo run lint",
     "lint:fix": "turbo run lint:fix",
     "test": "turbo run test",

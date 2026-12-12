@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { lintRule } from "./test-utils.ts";
+import { lintRule } from "./test/test-utils.ts";
 
 const diagnostic = {
   category: "plugin",

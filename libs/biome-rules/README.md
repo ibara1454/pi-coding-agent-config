@@ -82,7 +82,7 @@ Do not suppress internal absence; update its producers, consumers, and tests.
 ## Testing
 
 Each rule has a colocated `*.integration.test.ts` file with inline valid and
-invalid source strings. The shared `src/test-utils.ts` helper loads the package
+invalid source strings. The shared `src/test/test-utils.ts` helper loads the package
 metadata, manifest, and selected `.grit` rule into an in-memory filesystem.
 It runs the real Biome WASM engine through the exported package rule name,
 including package-qualified suppression behavior.
