@@ -1,0 +1,10 @@
+diff --git a/bin/fallow b/bin/fallow
+index 117a7f3ab3090a47be70f1c369bc46ef8657c10e..a9175f31b9c2ea64517ea87a8594523716ee6076 100755
+--- a/bin/fallow
++++ b/bin/fallow
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env node
++#!/usr/bin/env bun
+ 
+ const { runBinary } = require('../scripts/run-binary');
+ runBinary('fallow');

@@ -22,6 +22,7 @@
     "@types/bun": "1.4.4",
     "biome-rules": "workspace:*",
     "fallow": "3.57.0",
+    "husky": "9.1.7",
     "turbo": "^2.11.11"
   },
   "scripts": {
@@ -29,7 +30,7 @@
     "fallow": "fallow audit",
     "lint": "turbo run lint",
     "lint:fix": "turbo run lint:fix",
-    "prepare": "if [ -e .git ] && [ ! -e \"$(git rev-parse --git-path hooks/pre-commit)\" ]; then fallow hooks install --target git; fi",
+    "prepare": "husky || true",
     "test": "turbo run test",
     "test:stress": "turbo run test:stress",
     "typecheck": "turbo run typecheck"
@@ -37,5 +38,8 @@
   "workspaces": [
     "apps/*",
     "libs/*"
-  ]
+  ],
+  "patchedDependencies": {
+    "fallow@3.57.0": "patches/fallow@3.57.0.patch"
+  }
 }
