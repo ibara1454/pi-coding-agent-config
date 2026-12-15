@@ -23,7 +23,7 @@
     "biome-rules": "workspace:*",
     "fallow": "3.57.0",
     "husky": "9.1.7",
-    "turbo": "^2.11.11"
+    "turbo": "^2.11.14"
   },
   "scripts": {
     "check": "turbo run lint typecheck fallow",
