@@ -26,9 +26,10 @@
   },
   "scripts": {
     "check": "turbo run lint typecheck fallow",
-    "fallow": "fallow audit --base origin/main",
+    "fallow": "fallow audit",
     "lint": "turbo run lint",
     "lint:fix": "turbo run lint:fix",
+    "prepare": "if [ -e .git ] && [ ! -e \"$(git rev-parse --git-path hooks/pre-commit)\" ]; then fallow hooks install --target git; fi",
     "test": "turbo run test",
     "test:stress": "turbo run test:stress",
     "typecheck": "turbo run typecheck"
