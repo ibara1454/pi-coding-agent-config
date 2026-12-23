@@ -1,6 +1,7 @@
 [marketplaces.ponytail]
 source_type = "git"
 source = "https://github.com/DietrichGebert/ponytail.git"
+ref = "16352ac229eb08a9598dcae48fe9f2b342567d86"
 
 [plugins."ponytail@ponytail"]
 enabled = true
