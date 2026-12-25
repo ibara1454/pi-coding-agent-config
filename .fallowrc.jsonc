@@ -1,6 +1,21 @@
 {
   "$schema": "./node_modules/fallow/schema.json",
   "ignorePatterns": ["config/pi/**"],
+  "boundaries": {
+    "zones": [
+      { "name": "apps", "autoDiscover": ["apps"] },
+      { "name": "libs", "autoDiscover": ["libs"] },
+      { "name": "test", "patterns": ["test/**"] }
+    ],
+    "rules": [
+      { "from": "apps", "allow": [] },
+      { "from": "libs", "allow": [] },
+      { "from": "test", "allow": [] }
+    ],
+    "coverage": {
+      "requireAllFiles": true
+    }
+  },
   "production": {
     "health": true,
     "dupes": true
