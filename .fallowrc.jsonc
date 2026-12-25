@@ -3,11 +3,177 @@
   "ignorePatterns": ["config/pi/**"],
   "boundaries": {
     "zones": [
+      // Match colocated tests and fixtures before discovering domains and packages.
+      {
+        "name": "lsp/tests",
+        "patterns": [
+          "apps/omp-lsp/src/**/*.test.ts",
+          "apps/omp-lsp/src/**/test/**"
+        ]
+      },
+      { "name": "lsp/entry", "patterns": ["apps/omp-lsp/src/index.ts"] },
+      { "name": "lsp", "autoDiscover": ["apps/omp-lsp/src"] },
+      {
+        "name": "status/tests",
+        "patterns": [
+          "apps/omp-status-line/src/**/*.test.ts",
+          "apps/omp-status-line/src/**/test/**"
+        ]
+      },
+      {
+        "name": "status/entry",
+        "patterns": ["apps/omp-status-line/src/index.ts"]
+      },
+      {
+        "name": "status/guards",
+        "patterns": ["apps/omp-status-line/src/guards.ts"]
+      },
+      { "name": "status", "autoDiscover": ["apps/omp-status-line/src"] },
+      {
+        "name": "welcome/tests",
+        "patterns": [
+          "apps/omp-welcome/src/**/*.test.ts",
+          "apps/omp-welcome/src/**/test/**"
+        ]
+      },
+      {
+        "name": "welcome/entry",
+        "patterns": ["apps/omp-welcome/src/index.ts"]
+      },
+      { "name": "welcome", "autoDiscover": ["apps/omp-welcome/src"] },
+      {
+        "name": "sandbox/tests",
+        "patterns": [
+          "apps/openshell-sandbox/src/**/*.test.ts",
+          "apps/openshell-sandbox/src/**/test/**"
+        ]
+      },
+      {
+        "name": "sandbox/entry",
+        "patterns": ["apps/openshell-sandbox/src/index.ts"]
+      },
+      { "name": "sandbox", "autoDiscover": ["apps/openshell-sandbox/src"] },
       { "name": "apps", "autoDiscover": ["apps"] },
       { "name": "libs", "autoDiscover": ["libs"] },
       { "name": "test", "patterns": ["test/**"] }
     ],
     "rules": [
+      // Each domain inherits its package’s empty allow list unless explicitly listed.
+      {
+        "from": "lsp/tests",
+        "allow": [
+          "lsp/entry",
+          "lsp/pi",
+          "lsp/workspace",
+          "lsp/configuration",
+          "lsp/runtime",
+          "lsp/host"
+        ]
+      },
+      { "from": "lsp/entry", "allow": ["lsp/pi"] },
+      { "from": "lsp/pi", "allow": ["lsp/runtime", "lsp/workspace"] },
+      {
+        "from": "lsp/workspace",
+        "allow": ["lsp/configuration", "lsp/host", "lsp/runtime"]
+      },
+      {
+        "from": "lsp/configuration",
+        "allow": [],
+        "allowTypeOnly": ["lsp/runtime"]
+      },
+      { "from": "lsp/runtime", "allow": ["lsp/host"] },
+      { "from": "lsp", "allow": [] },
+      {
+        "from": "status/tests",
+        "allow": [
+          "status/entry",
+          "status/pi",
+          "status/context",
+          "status/git",
+          "status/guards",
+          "status/rendering"
+        ]
+      },
+      { "from": "status/entry", "allow": ["status/pi"] },
+      {
+        "from": "status/pi",
+        "allow": [
+          "status/context",
+          "status/git",
+          "status/guards",
+          "status/rendering"
+        ]
+      },
+      { "from": "status/context", "allow": ["status/guards"] },
+      {
+        "from": "status/git",
+        "allow": ["status/guards"],
+        "allowTypeOnly": ["status/rendering"]
+      },
+      { "from": "status/guards", "allow": [] },
+      { "from": "status", "allow": [] },
+      {
+        "from": "welcome/tests",
+        "allow": [
+          "welcome/entry",
+          "welcome/pi",
+          "welcome/rendering",
+          "welcome/discovery"
+        ]
+      },
+      { "from": "welcome/entry", "allow": ["welcome/pi"] },
+      // Registration resolves the extension path via new URL("../index.ts", import.meta.url).
+      {
+        "from": "welcome/pi",
+        "allow": ["welcome/discovery", "welcome/entry", "welcome/rendering"]
+      },
+      { "from": "welcome/rendering", "allow": ["welcome/discovery"] },
+      { "from": "welcome", "allow": [] },
+      {
+        "from": "sandbox/tests",
+        "allow": [
+          "sandbox/entry",
+          "sandbox/pi",
+          "sandbox/runtime",
+          "sandbox/providers",
+          "sandbox/gateway",
+          "sandbox/workspace",
+          "sandbox/configuration",
+          "sandbox/diagnostics",
+          "sandbox/host",
+          "sandbox/image"
+        ]
+      },
+      { "from": "sandbox/entry", "allow": ["sandbox/pi"] },
+      {
+        "from": "sandbox/pi",
+        "allow": [
+          "sandbox/configuration",
+          "sandbox/diagnostics",
+          "sandbox/host",
+          "sandbox/image",
+          "sandbox/runtime"
+        ]
+      },
+      {
+        "from": "sandbox/runtime",
+        "allow": [
+          "sandbox/configuration",
+          "sandbox/diagnostics",
+          "sandbox/gateway",
+          "sandbox/host",
+          "sandbox/image",
+          "sandbox/providers",
+          "sandbox/workspace"
+        ]
+      },
+      {
+        "from": "sandbox/providers",
+        "allow": ["sandbox/configuration", "sandbox/gateway", "sandbox/host"]
+      },
+      { "from": "sandbox/gateway", "allow": ["sandbox/host"] },
+      { "from": "sandbox/workspace", "allow": ["sandbox/host"] },
+      { "from": "sandbox", "allow": [] },
       { "from": "apps", "allow": [] },
       { "from": "libs", "allow": [] },
       { "from": "test", "allow": [] }
