@@ -1,5 +1,12 @@
 {
   "skills": {
+    "fallow": {
+      "commit": "17a55c2472b28e972ce29a553a9f6454b9cb3629",
+      "computedHash": "8becb6c391657ab4e0bb66c04ab82e56333e9d0c3813e0cba2fe977cafa14dde",
+      "skillPath": "fallow/skills/fallow/SKILL.md",
+      "source": "fallow-rs/fallow-skills",
+      "sourceType": "github"
+    },
     "fallow-mutation": {
       "commit": "17a55c2472b28e972ce29a553a9f6454b9cb3629",
       "computedHash": "7f6232bd4bf09b62877b5fe07570b63623d30b20608520c0ead761ef79b9b6d4",
