@@ -14,31 +14,15 @@ import {
 } from "@earendil-works/pi-coding-agent";
 import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 import {
+  activeRunMilliseconds,
   calculateContextUsage,
+  EMPTY_RUN_METRICS,
   estimateContextEntryTokens,
   estimateContextOverhead,
   hasProviderContextAnchor,
-} from "../context/context-usage.ts";
-import {
-  activeRunMilliseconds,
-  EMPTY_RUN_METRICS,
   updateRunMetrics,
-} from "../context/run-metrics.ts";
-import { createGitStatus } from "../git/git-status.ts";
-import { isObjectRecord } from "../guards.ts";
-import { getPreset } from "../rendering/presets.ts";
-import { renderSegment, sanitizeInlineText } from "../rendering/segments.ts";
-import {
-  DEFAULT_STATUS_BG,
-  EMPTY_END_CAPS,
-  getSeparator,
-  RESET,
-  type SeparatorDef,
-  STATUS_BG_AS_FG,
-  STATUS_SEPARATOR_FG,
-  sessionAccentAnsi,
-  TRANSPARENT_BG,
-} from "../rendering/theme.ts";
+} from "../context/index.ts";
+import { createGitStatus } from "../git/index.ts";
 import type {
   PresetDef,
   SegmentContext,
@@ -47,7 +31,22 @@ import type {
   StatusLineSeparatorStyle,
   StatusLineSettings,
   UsageStats,
-} from "../rendering/types.ts";
+} from "../rendering/index.ts";
+import {
+  DEFAULT_STATUS_BG,
+  EMPTY_END_CAPS,
+  getPreset,
+  getSeparator,
+  RESET,
+  renderSegment,
+  type SeparatorDef,
+  STATUS_BG_AS_FG,
+  STATUS_SEPARATOR_FG,
+  sanitizeInlineText,
+  sessionAccentAnsi,
+  TRANSPARENT_BG,
+} from "../rendering/index.ts";
+import { isObjectRecord } from "../validation/index.ts";
 
 const SEGMENT_IDS: Record<StatusLineSegmentId, true> = {
   pi: true,

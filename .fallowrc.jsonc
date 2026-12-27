@@ -30,7 +30,9 @@
       {
         "name": "status-line",
         "root": "apps/omp-status-line",
-        "patterns": ["src/**"]
+        "patterns": ["src/index.ts"],
+        "autoDiscover": ["src"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
       },
       {
         "name": "welcome",

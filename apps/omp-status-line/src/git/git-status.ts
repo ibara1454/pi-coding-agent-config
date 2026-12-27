@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
-import { isObjectRecord } from "../guards.ts";
-import type { GitState } from "../rendering/types.ts";
+import type { GitState } from "../rendering/index.ts";
+import { isObjectRecord } from "../validation/index.ts";
 
 const GIT_TTL_MS = 1000;
 const COMMAND_TIMEOUT_MS = 2000;

@@ -1,5 +1,5 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { registerStatusLine } from "./pi/registration.ts";
+import { registerStatusLine } from "./pi/index.ts";
 
 /**
  * Registers the status line with session-owned rendering and cleanup.
