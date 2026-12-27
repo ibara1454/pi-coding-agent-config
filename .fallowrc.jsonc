@@ -3,14 +3,47 @@
   "ignorePatterns": ["config/pi/**"],
   "boundaries": {
     "zones": [
-      { "name": "apps", "autoDiscover": ["apps"] },
+      // apps/openshell-sandbox/
+      // └── src/
+      //     ├── index.ts           → sandbox
+      //     ├── configuration/     → sandbox/configuration
+      //     ├── diagnostics/       → sandbox/diagnostics
+      //     ├── gateway/           → sandbox/gateway
+      //     ├── host/              → sandbox/host
+      //     ├── image/             → sandbox/image
+      //     ├── pi/                → sandbox/pi
+      //     ├── providers/         → sandbox/providers
+      //     ├── runtime/           → sandbox/runtime
+      //     └── workspace/         → sandbox/workspace
+      {
+        "name": "sandbox",
+        "root": "apps/openshell-sandbox",
+        "patterns": ["src/index.ts"],
+        "autoDiscover": ["src"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
+      },
+      {
+        "name": "lsp",
+        "root": "apps/omp-lsp",
+        "patterns": ["src/**"]
+      },
+      {
+        "name": "status-line",
+        "root": "apps/omp-status-line",
+        "patterns": ["src/**"]
+      },
+      {
+        "name": "welcome",
+        "root": "apps/omp-welcome",
+        "patterns": ["src/**"]
+      },
+      {
+        "name": "provider-overrides",
+        "root": "apps/provider-base-url-overrides",
+        "patterns": ["src/**"]
+      },
       { "name": "libs", "autoDiscover": ["libs"] },
       { "name": "test", "patterns": ["test/**"] }
-    ],
-    "rules": [
-      { "from": "apps", "allow": [] },
-      { "from": "libs", "allow": [] },
-      { "from": "test", "allow": [] }
     ],
     "coverage": {
       "requireAllFiles": true
