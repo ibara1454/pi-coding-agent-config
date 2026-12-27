@@ -1,5 +1,5 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { registerProviderBaseUrlOverrides } from "./pi/registration.ts";
+import { registerProviderBaseUrlOverrides } from "./pi/index.ts";
 
 /**
  * Installs provider routing when PROVIDER_BASE_URL is valid at initialization.

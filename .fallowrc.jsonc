@@ -40,7 +40,9 @@
       {
         "name": "provider-overrides",
         "root": "apps/provider-base-url-overrides",
-        "patterns": ["src/**"]
+        "patterns": ["src/index.ts"],
+        "autoDiscover": ["src"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
       },
       { "name": "libs", "autoDiscover": ["libs"] },
       { "name": "test", "patterns": ["test/**"] }
