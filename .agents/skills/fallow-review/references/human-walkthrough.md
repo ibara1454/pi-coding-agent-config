@@ -7,8 +7,8 @@ The human owns the taste; you only carry the note. fallow validates the anchor (
 1. **Render the tour and read the anchors:**
 
    ```bash
-   fallow audit --brief --base origin/main --walkthrough                       # the staged human tour
-   fallow audit --brief --base origin/main --walkthrough-guide --format json > guide.json
+   fallow review --base origin/main --walkthrough                       # the staged human tour
+   fallow review --base origin/main --walkthrough-guide --format json > guide.json
    ```
 
    `guide.json` carries the decision `signal_id`s (the framed structural questions), a per-changed-region `change_anchors` set (each `{ "change_anchor": "chg:<hex>", "file", "start_line", "line_count" }`), and the `graph_snapshot_hash` staleness pin. Surface the tour to the human and collect, per item they choose to flag, a short verdict/note plus the action they want from the author. Offer only the four labels (`block`, `address`, `consider`, `fyi`); an unknown label is refused with `invalid-action`.
@@ -28,7 +28,7 @@ The human owns the taste; you only carry the note. fallow validates the anchor (
 3. **Validate the capture:**
 
    ```bash
-   fallow audit --brief --base origin/main --walkthrough-file judgment.json --format json
+   fallow review --base origin/main --walkthrough-file judgment.json --format json
    ```
 
    The response sorts as in the agent-contract loop, with two additions: `accepted` carries `anchor_kind` (`"signal"` or `"change"`), and a `change_anchor` fallow never emitted rejects as `unknown-change-anchor`. Re-anchor to a real signal or region; do not invent one.

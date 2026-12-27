@@ -17,7 +17,7 @@ To add tests, do the loop below. To remove, merge or refactor tests, read
 
 - Rust code: use the `cargo-fallow` skill (`cargo fallow mutants`).
 - A pass or fail verdict for a PR: use the `fallow` skill (`fallow audit`).
-  `fallow audit` and `fallow audit --brief` never start a run.
+  `fallow audit` and `fallow review` never start a run.
 
 ## Agent rules
 
