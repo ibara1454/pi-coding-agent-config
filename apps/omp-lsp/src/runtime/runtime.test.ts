@@ -19,7 +19,7 @@ import type {
 } from "vscode-languageserver-protocol";
 
 // biome-ignore lint/performance/noNamespaceImport: Bun spies require the live module namespace to intercept and restore consumers.
-import * as processes from "../host/process.ts";
+import * as processes from "../host/index.ts";
 import { type LanguageServerPool, StdioLanguageServerPool } from "./runtime.ts";
 import type { ServerConfig } from "./types.ts";
 

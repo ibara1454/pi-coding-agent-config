@@ -6,12 +6,12 @@ import { join } from "node:path";
 // biome-ignore lint/performance/noNamespaceImport: Bun spies require the live module namespace; copied named imports cannot intercept consumers.
 import * as host from "@earendil-works/pi-coding-agent";
 // biome-ignore lint/performance/noNamespaceImport: Bun spies require the live module namespace; copied named imports cannot intercept consumers.
-import * as config from "../configuration/config.ts";
+import * as config from "../configuration/index.ts";
+import type { LspConfig, ServerConfig } from "../runtime/index.ts";
 import {
   type LanguageServer,
   StdioLanguageServerPool,
-} from "../runtime/runtime.ts";
-import type { LspConfig, ServerConfig } from "../runtime/types.ts";
+} from "../runtime/index.ts";
 import { fileToUri } from "./edits.ts";
 // biome-ignore lint/performance/noNamespaceImport: Bun spies require the live module namespace; copied named imports cannot intercept consumers.
 import * as linters from "./linters.ts";

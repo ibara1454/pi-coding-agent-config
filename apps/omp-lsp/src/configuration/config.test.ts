@@ -4,7 +4,7 @@ import * as fs from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
-import type { ServerConfig } from "../runtime/types.ts";
+import type { ServerConfig } from "../runtime/index.ts";
 import {
   isCliLinter,
   loadLspConfig,

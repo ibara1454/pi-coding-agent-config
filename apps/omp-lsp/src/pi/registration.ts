@@ -9,8 +9,8 @@ import {
 } from "@earendil-works/pi-coding-agent";
 import { stripTerminalSequences, Text } from "@earendil-works/pi-tui";
 import { Type } from "typebox";
-import type { LspAction, LspResult } from "../runtime/types.ts";
-import { LspWorkspace } from "../workspace/workspace.ts";
+import type { LspAction, LspResult } from "../runtime/index.ts";
+import { LspWorkspace } from "../workspace/index.ts";
 
 const CONTROL_CHARACTER = /\p{Cc}/gu;
 const PATH_WHITESPACE = /[\u00a0\u2000-\u200a\u202f\u205f\u3000]/g;

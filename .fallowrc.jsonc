@@ -25,7 +25,9 @@
       {
         "name": "lsp",
         "root": "apps/omp-lsp",
-        "patterns": ["src/**"]
+        "patterns": ["src/index.ts"],
+        "autoDiscover": ["src"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
       },
       {
         "name": "status-line",

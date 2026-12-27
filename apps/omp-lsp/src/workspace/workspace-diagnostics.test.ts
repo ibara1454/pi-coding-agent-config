@@ -11,9 +11,9 @@ import {
 import * as fs from "node:fs/promises";
 
 // biome-ignore lint/performance/noNamespaceImport: Bun spies require the live module namespace; copied named imports cannot intercept consumers.
-import * as config from "../configuration/config.ts";
+import * as config from "../configuration/index.ts";
 // biome-ignore lint/performance/noNamespaceImport: Bun spies require the live module namespace; copied named imports cannot intercept consumers.
-import * as processes from "../host/process.ts";
+import * as processes from "../host/index.ts";
 
 import { runWorkspaceDiagnostics } from "./workspace-diagnostics.ts";
 

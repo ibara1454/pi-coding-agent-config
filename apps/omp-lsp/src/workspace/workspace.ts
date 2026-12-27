@@ -12,19 +12,19 @@ import {
   isCliLinter,
   loadLspConfig,
   serversForFile,
-} from "../configuration/config.ts";
-import {
-  type LanguageServer,
-  type LanguageServerPool,
-  StdioLanguageServerPool,
-} from "../runtime/runtime.ts";
+} from "../configuration/index.ts";
 import type {
   LspConfig,
   LspParams,
   LspResult,
   LspSettings,
   ServerConfig,
-} from "../runtime/types.ts";
+} from "../runtime/index.ts";
+import {
+  type LanguageServer,
+  type LanguageServerPool,
+  StdioLanguageServerPool,
+} from "../runtime/index.ts";
 import {
   applyWorkspaceEdit,
   type DocumentSnapshot,

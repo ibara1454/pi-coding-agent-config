@@ -1,5 +1,5 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { registerLsp } from "./pi/registration.ts";
+import { registerLsp } from "./pi/index.ts";
 
 /**
  * Registers the session-owned LSP tool and host feedback through Pi's package entrypoint.
