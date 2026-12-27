@@ -1,6 +1,6 @@
 # Trade-off elicitation (taste-ownership review)
 
-`fallow review`'s decision surface is the deterministic slice: it surfaces only the
+`fallow audit --brief`'s decision surface is the deterministic slice: it surfaces only the
 trade-offs fallow can prove from the module graph, a changed public-API contract
 consumed outside the diff, a new boundary or coupling crossing, a new dependency.
 Real architectural trade-offs are broader: abstraction level, error-handling
@@ -99,7 +99,7 @@ option and often the one with the lowest cost.
 ```bash
 # fallow's deterministic grounding: decisions already framed, the snapshot pin,
 # structural facts, and where fallow says attention belongs.
-fallow review --base <ref> --walkthrough-guide --format json > /tmp/fallow-guide.json
+fallow audit --brief --base <ref> --walkthrough-guide --format json > /tmp/fallow-guide.json
 
 # the raw change you are reasoning about:
 git diff <ref>...HEAD          # or: git diff --cached   for staged work

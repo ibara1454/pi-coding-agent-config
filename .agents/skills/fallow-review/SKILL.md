@@ -17,7 +17,7 @@ license: MIT
 
 # Fallow Review: graph-grounded code review
 
-`fallow review` turns a changeset into a deterministic, graph-derived review brief and an agent-contract loop. It answers "where do I look, and what calls actually need human taste?" rather than "will CI block this?" (that is `fallow audit`, which gates). `review` always exits 0, so it is safe to run regardless of verdict.
+`fallow audit --brief` turns a changeset into a deterministic, graph-derived review brief and an agent-contract loop. It answers "where do I look, and what calls actually need human taste?" rather than "will CI block this?" (that is `fallow audit`, which gates). By default, the brief exits 0, so it is safe to run regardless of verdict.
 
 The four jobs it does, in order:
 
@@ -41,11 +41,11 @@ The four jobs it does, in order:
 
 ```bash
 # Auto-detect the base (merge-base against the upstream / remote default):
-fallow review
+fallow audit --brief
 
 # Pin the base, or scope to a precise diff:
-fallow review --base origin/main
-git diff --find-renames origin/main...HEAD | fallow review --base origin/main --diff-stdin
+fallow audit --brief --base origin/main
+git diff --find-renames origin/main...HEAD | fallow audit --brief --base origin/main --diff-stdin
 ```
 
 The human brief prints the orientation facts, the focus map, and the decision surface ("Decisions to make"). `--format json` emits the full structured envelope (`decisions`, `focus`, `deltas`, `impact_closure`, `partition`, `graph_facts`). `--max-decisions N` tunes the cap (clamped to a small band). `--show-deprioritized` expands what the focus map collapsed.
@@ -72,13 +72,13 @@ When you want the trade-off surface alongside the deterministic decisions:
 
 1. Fetch the guide and read the diff:
    ```bash
-   fallow review --base <ref> --walkthrough-guide --format json > guide.json
+   fallow audit --brief --base <ref> --walkthrough-guide --format json > guide.json
    git diff <ref>...HEAD            # or: git diff --cached  for staged work
    ```
 2. Run the `references/tradeoff-elicitation.md` prompt over the diff plus `guide.json`.
 3. Keep the envelope (the `{ graph_snapshot_hash, abstained, tradeoffs[] }` shape). The composed review below uses it.
 
-This step is deliberately not part of the post-validate agent-contract loop below. The trade-off envelope is never round-tripped through `fallow review --walkthrough-file` (which only validates emitted `signal_id`s), so it carries no fallow-grade guarantee: every item stays `deterministic: false`, agent-self-checked against the diff, not graph-validated. Do not present it as fallow-validated.
+This step is deliberately not part of the post-validate agent-contract loop below. The trade-off envelope is never round-tripped through `fallow audit --brief --walkthrough-file` (which only validates emitted `signal_id`s), so it carries no fallow-grade guarantee: every item stays `deterministic: false`, agent-self-checked against the diff, not graph-validated. Do not present it as fallow-validated.
 
 ## The agent-contract loop
 
@@ -87,7 +87,7 @@ The loop lets an agent produce judgments that fallow post-validates against the 
 1. **Fetch the guide:**
 
    ```bash
-   fallow review --base origin/main --walkthrough-guide --format json > guide.json
+   fallow audit --brief --base origin/main --walkthrough-guide --format json > guide.json
    ```
 
    The guide contains: `digest` (the brief + decision surface), `direction` (where to look), `graph_snapshot_hash` (the staleness pin), `agent_schema` (the exact shape to return), and `injection_note`. The digest is built from the graph only; PR prose is never folded in, so the guide is injection-resistant by construction.
@@ -119,7 +119,7 @@ The loop lets an agent produce judgments that fallow post-validates against the 
 4. **Post-validate:**
 
    ```bash
-   fallow review --base origin/main --walkthrough-file judgment.json --format json
+   fallow audit --brief --base origin/main --walkthrough-file judgment.json --format json
    ```
 
    The response sorts each judgment into:
@@ -183,5 +183,4 @@ When a human reviews in the terminal and wants to leave anchored notes for the a
 ## Notes
 
 - An older fallow can reject an argument from this skill. On exit code 2 with `unexpected argument` or `invalid value` in the message, run `fallow --version` and tell the user to update fallow. Continue without that argument when the review permits. Do not try other spellings.
-- `review` is an alias for `audit --brief`; `--format` is orthogonal to the brief.
 - See the `fallow` skill for whole-project analysis, and its `references/cli-reference.md` for the full flag list.
