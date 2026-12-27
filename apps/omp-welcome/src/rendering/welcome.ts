@@ -2,7 +2,7 @@ import {
   STARTUP_TIPS,
   type WelcomeExtension,
   type WelcomeSession,
-} from "../discovery/data.ts";
+} from "../discovery/index.ts";
 import {
   type ColorMode,
   IntroAnimation,

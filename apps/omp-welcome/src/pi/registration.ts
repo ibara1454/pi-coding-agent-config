@@ -11,8 +11,8 @@ import {
   effectiveQuietStartup,
   getAgentDir,
   welcomeSessions,
-} from "../discovery/data.ts";
-import { pickStartupTip, WelcomeHeader } from "../rendering/welcome.ts";
+} from "../discovery/index.ts";
+import { pickStartupTip, WelcomeHeader } from "../rendering/index.ts";
 import { installResourceInventoryOverride } from "./resource-inventory.ts";
 
 interface WelcomeProcessState {
@@ -46,9 +46,10 @@ async function startupSessions(ctx: ExtensionContext) {
 /**
  * Installs the welcome header and guarded native inventory override.
  * @param pi Host API; session shutdown disposes the header and releases the override.
- * @example registerWelcome(pi); // TUI session startup installs the welcome header.
+ * @param entryUrl File URL of the Pi factory to exclude from extension discovery.
+ * @example registerWelcome(pi, import.meta.url); // TUI session startup installs the welcome header.
  */
-export function registerWelcome(pi: ExtensionAPI): void {
+export function registerWelcome(pi: ExtensionAPI, entryUrl: string): void {
   let header: WelcomeHeader | undefined;
   let lifecycle = 0;
   const inventoryOverride = installResourceInventoryOverride(
@@ -83,7 +84,7 @@ export function registerWelcome(pi: ExtensionAPI): void {
         cwd: ctx.cwd,
         agentDir: getAgentDir(),
         projectTrusted: trusted,
-        welcomePath: fileURLToPath(new URL("../index.ts", import.meta.url)),
+        welcomePath: fileURLToPath(entryUrl),
       }),
       startupSessions(ctx),
     ]);

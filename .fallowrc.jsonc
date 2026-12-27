@@ -35,7 +35,9 @@
       {
         "name": "welcome",
         "root": "apps/omp-welcome",
-        "patterns": ["src/**"]
+        "patterns": ["src/index.ts"],
+        "autoDiscover": ["src"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
       },
       {
         "name": "provider-overrides",
