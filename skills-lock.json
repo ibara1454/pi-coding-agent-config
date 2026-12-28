@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "fallow": {
+      "commit": "17a55c2472b28e972ce29a553a9f6454b9cb3629",
+      "computedHash": "8becb6c391657ab4e0bb66c04ab82e56333e9d0c3813e0cba2fe977cafa14dde",
+      "skillPath": "fallow/skills/fallow/SKILL.md",
+      "source": "fallow-rs/fallow-skills",
+      "sourceType": "github"
+    },
+    "fallow-mutation": {
+      "commit": "17a55c2472b28e972ce29a553a9f6454b9cb3629",
+      "computedHash": "7f6232bd4bf09b62877b5fe07570b63623d30b20608520c0ead761ef79b9b6d4",
+      "skillPath": "fallow/skills/fallow-mutation/SKILL.md",
+      "source": "fallow-rs/fallow-skills",
+      "sourceType": "github"
+    },
+    "fallow-review": {
+      "commit": "17a55c2472b28e972ce29a553a9f6454b9cb3629",
+      "computedHash": "1897a9596051e1cac82f07cf4bf8bacfc1cc6b85edeb201a0e442e088e23c72d",
+      "skillPath": "fallow/skills/fallow-review/SKILL.md",
+      "source": "fallow-rs/fallow-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

@@ -21,7 +21,7 @@
     "@earendil-works/pi-tui": "1.5.2",
     "@types/bun": "1.4.4",
     "biome-rules": "workspace:*",
-    "fallow": "3.57.0",
+    "fallow": "4.1.0",
     "husky": "9.1.7",
     "turbo": "^2.11.11"
   },
@@ -40,6 +40,6 @@
     "libs/*"
   ],
   "patchedDependencies": {
-    "fallow@3.57.0": "patches/fallow@3.57.0.patch"
+    "fallow@4.1.0": "patches/fallow@4.1.0.patch"
   }
 }
