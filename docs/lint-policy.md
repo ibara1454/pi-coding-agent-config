@@ -1,9 +1,10 @@
 # Lint rule policy
 
-[The root `biome.jsonc`](../biome.jsonc) controls file discovery and extends
-[`biome-configs/configs/base`](../libs/biome-configs/configs/base.jsonc). The base uses
-Biome's `all` preset with explicit project decisions and comments explaining disabled
-rules. This reference covers the 29 rules reviewed during the lint cleanup, not
+[The root `biome.jsonc`](../biome.jsonc) extends
+[`biome-configs/configs/base`](../libs/biome-configs/configs/base.jsonc).
+The base controls file discovery and uses Biome's `all` preset. Comments explain
+why specific rules are disabled.
+This reference covers the 29 rules reviewed during the lint cleanup, not
 every rule enabled by the preset or the custom Grit plugins.
 
 Every workspace inherits the root configuration. Pi packages also extend

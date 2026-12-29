@@ -1,9 +1,3 @@
-// Rule meanings and severity policy: ./docs/lint-policy.md
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.3/schema.json",
-  "extends": ["biome-configs/configs/base"],
-  "files": {
-    "includes": ["**", "!**/.turbo", "!**/node_modules"],
-    "ignoreUnknown": true
-  }
+  "extends": ["biome-configs/configs/base"]
 }
