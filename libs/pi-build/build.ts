@@ -1,7 +1,7 @@
-import { copyFile, cp, mkdir, readdir, rm } from "node:fs/promises";
-import { basename, join } from "node:path";
+import fs, { copyFile, cp, mkdir, readdir, rm } from "node:fs/promises";
+import { basename, dirname, join } from "node:path";
 import { cwd } from "node:process";
-import { build, file, write } from "bun";
+import { build, write } from "bun";
 import { bugs, homepage, license, repository } from "../../package.json";
 
 interface AppManifest {
@@ -49,7 +49,9 @@ function externalPackages(dependencies: unknown = {}): string[] {
  * @example await buildPackage("/project/apps/example") writes example/dist/package.json.
  */
 export async function buildPackage(app: string): Promise<void> {
-  const manifest: AppManifest = await file(join(app, "package.json")).json();
+  const manifest: AppManifest = JSON.parse(
+    await fs.readFile(join(app, "package.json"), "utf8"),
+  );
   const { name, version, type, dependencies, peerDependencies } = manifest;
   const extensions = manifest.pi?.extensions;
   if (
@@ -68,7 +70,7 @@ export async function buildPackage(app: string): Promise<void> {
   }
   // Pi 1.5.2 needs .ts for host aliases and reloads. Preserve the depth of
   // src/configuration/*.ts so ../../assets URLs still resolve.
-  const extension = `./extensions/${basename(app)}.ts`;
+  const extension = `./extensions/${basename(app)}/index.ts`;
   const { outputs } = await build({
     entrypoints: [join(app, "src/index.ts")],
     target: "node",
@@ -83,7 +85,7 @@ export async function buildPackage(app: string): Promise<void> {
   }
   const dist = join(app, "dist");
   await rm(dist, { recursive: true, force: true });
-  await mkdir(join(dist, "extensions"), { recursive: true });
+  await mkdir(dirname(join(dist, extension)), { recursive: true });
   await write(join(dist, extension), bundle);
   const files = await readdir(app);
   if (files.includes("assets")) {

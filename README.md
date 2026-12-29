@@ -127,6 +127,10 @@ repository.
    its `extensions/` directory instead. Include `package.json`, the entrypoint,
    supporting source files, and assets; omit generated `node_modules/` directories.
    For OpenShell, include its `bunfig.toml` and follow the linked prerequisites.
+   If the package declares `workspace:*` development dependencies, run
+   `bun run build` in its app directory after installing workspace dependencies.
+   Copy the **contents** of its `dist/` directory into the destination in place
+   of the source files. Loading apps directly from this repository needs no build.
 2. Open each copied package directory and install its runtime dependencies there:
 
    ```sh

@@ -74,7 +74,7 @@ function hasExpired(expiresAt: number): boolean {
 
 **Files:** `package.json`, `bun.lock`, `bunfig.toml`, `turbo.jsonc`, `apps/*/package.json`, `libs/*/package.json`.
 
-- `bun run test` dispatches the workspace `test` tasks through Turborepo. There is no root build command.
+- `bun run test` dispatches the workspace `test` tasks through Turborepo. Maintainers run `bun run build` to prepare npm packages. Source installations need no build.
 
 ### Pi package manifests
 

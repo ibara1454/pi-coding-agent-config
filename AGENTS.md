@@ -57,6 +57,9 @@ Run commands from the repository root unless stated otherwise.
 # Install every workspace dependency from the root lockfile.
 bun install --frozen-lockfile
 
+# Maintainers only: prepare npm packages in apps/*/dist/.
+bun run build
+
 # Run lint and type checking across every workspace.
 bun run check
 

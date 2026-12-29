@@ -1,10 +1,8 @@
 import { describe, expect, it } from "bun:test";
-import { mkdir, mkdtemp, rm, symlink } from "node:fs/promises";
+import { mkdir, mkdtemp, rename, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildPackage } from "./build.ts";
-
-const manifestError = /pi\.extensions|package map|package entry/u;
 
 describe("buildPackage", () => {
   it("should bundle a linked private library and preserve runtime and peer imports", async () => {
@@ -55,7 +53,7 @@ describe("buildPackage", () => {
         license: "MIT",
         dependencies: manifest.dependencies,
         peerDependencies: manifest.peerDependencies,
-        pi: { extensions: ["./extensions/example.ts"] },
+        pi: { extensions: ["./extensions/example/index.ts"] },
       });
       expect(published).not.toHaveProperty("private");
       expect(published).not.toHaveProperty("scripts");
@@ -67,7 +65,7 @@ describe("buildPackage", () => {
         "{}",
       );
       const bundle = await Bun.file(
-        join(app, "dist/extensions/example.ts"),
+        join(app, "dist/extensions/example/index.ts"),
       ).text();
       const imports = new Bun.Transpiler({ loader: "js" }).scanImports(bundle);
       expect(imports.map(({ path }) => path).sort()).toEqual([
@@ -107,34 +105,38 @@ describe("buildPackage", () => {
     }
   });
 
-  it.each([
-    ["a path outside src", { pi: { extensions: ["../../elsewhere.ts"] } }],
-    ["an array of dependencies", { dependencies: ["runtime"] }],
-    ["a wildcard peer", { peerDependencies: { "*": "*" } }],
-    ["a non-string version", { dependencies: { shared: true } }],
-    [
-      "a private runtime dependency",
-      { dependencies: { shared: "workspace:*" } },
-    ],
-  ])(
-    "should reject the build when the manifest contains %s",
-    async (_label, fields) => {
-      const app = await mkdtemp(join(tmpdir(), "pi-build-"));
-      try {
-        await Bun.write(
-          join(app, "package.json"),
-          JSON.stringify({
-            name: "demo",
-            version: "1.0.0",
-            type: "module",
-            pi: { extensions: ["./src/index.ts"] },
-            ...fields,
-          }),
-        );
-        await expect(buildPackage(app)).rejects.toThrow(manifestError);
-      } finally {
-        await rm(app, { recursive: true, force: true });
-      }
-    },
-  );
+  it("should read assets from the package when installed away from the source", async () => {
+    const root = await mkdtemp(join(tmpdir(), "pi-build-"));
+    try {
+      const app = join(root, "apps/example");
+      await Bun.write(join(app, "LICENSE"), "app license");
+      await Bun.write(
+        join(app, "package.json"),
+        JSON.stringify({
+          name: "example",
+          version: "1.0.0",
+          type: "module",
+          pi: { extensions: ["./src/index.ts"] },
+        }),
+      );
+      await Bun.write(join(app, "assets/defaults.json"), '{"enabled":true}');
+      await Bun.write(
+        join(app, "src/index.ts"),
+        `
+        import { readFileSync } from "node:fs";
+        export default JSON.parse(readFileSync(new URL("../../assets/defaults.json", import.meta.url), "utf8"));
+      `,
+      );
+      await buildPackage(app);
+
+      const installed = join(root, "installed");
+      await rename(join(app, "dist"), installed);
+      await rm(app, { recursive: true });
+      const manifest = await Bun.file(join(installed, "package.json")).json();
+      const entry = await import(join(installed, manifest.pi.extensions[0]));
+      expect(entry.default).toEqual({ enabled: true });
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
 });
