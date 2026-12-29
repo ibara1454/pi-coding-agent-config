@@ -183,7 +183,7 @@ Check formatting, import organization, and the lint policy in [`biome.jsonc`](bi
 bun run lint
 ```
 
-See [the custom Biome rules guide](libs/biome-rules/README.md) for rule
+See [the custom Biome rules guide](libs/biome-configs/README.md) for rule
 behavior, implementation, and testing guidance.
 
 Apply safe Biome fixes:

@@ -18,7 +18,7 @@ export function nativeResponseChild(
   });
   const settle = () => {
     child.stdout?.emit("data", Buffer.from(output));
-    // biome-ignore lint/plugin/biome-rules/use-undefined: Node close reports a null signal after a numeric exit.
+    // biome-ignore lint/plugin/biome-configs/use-undefined: Node close reports a null signal after a numeric exit.
     child.emit("close", 0, null);
   };
   queueMicrotask(() => {

@@ -177,7 +177,7 @@ describe("prepareGeneration", () => {
       await Promise.resolve();
       expect(settled).toBe(false);
       expect(events.some((event) => event.kind === "stopped")).toBe(false);
-      // biome-ignore lint/plugin/biome-rules/use-undefined: Node reports null for a normal numeric child exit.
+      // biome-ignore lint/plugin/biome-configs/use-undefined: Node reports null for a normal numeric child exit.
       closed.resolve({ exitCode: 1, signal: null });
       expect(await stopping).toEqual({ kind: "confirmed" });
       await observed;
@@ -187,7 +187,7 @@ describe("prepareGeneration", () => {
       );
       expect(fixture.native.launches).toBe(0);
     } finally {
-      // biome-ignore lint/plugin/biome-rules/use-undefined: Node reports null for a normal numeric child exit.
+      // biome-ignore lint/plugin/biome-configs/use-undefined: Node reports null for a normal numeric child exit.
       closed.resolve({ exitCode: 1, signal: null });
       await generation.invalidate().catch(() => undefined);
       setup.mockRestore();

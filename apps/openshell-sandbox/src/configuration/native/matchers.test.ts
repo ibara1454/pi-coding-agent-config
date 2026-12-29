@@ -47,7 +47,7 @@ describe("selectors", () => {
             empty: { glob: "search", any: [] },
           },
           params: { id: { any: ["a", "b"] } },
-          // biome-ignore lint/plugin/biome-rules/use-undefined: Native profile YAML permits a null tool selector, which must not add a name restriction.
+          // biome-ignore lint/plugin/biome-configs/use-undefined: Native profile YAML permits a null tool selector, which must not add a name restriction.
           tool: null,
         },
         "allow",
@@ -111,7 +111,7 @@ describe("rule", () => {
     expect(() => rule(false)({}, "rule")).toThrow("rule"));
   it("should retain profile optional and null allow wrappers when supplied", () => {
     expect(rule(true)({}, "rule")).toEqual({});
-    // biome-ignore lint/plugin/biome-rules/use-undefined: Native profile allow options preserve explicit null in protobuf JSON rather than an invented selector.
+    // biome-ignore lint/plugin/biome-configs/use-undefined: Native profile allow options preserve explicit null in protobuf JSON rather than an invented selector.
     expect(rule(true)({ allow: null }, "rule")).toEqual({ allow: null });
     expect(rule(true)({ allow: { command: "git*" } }, "rule")).toEqual({
       allow: { command: "git*" },

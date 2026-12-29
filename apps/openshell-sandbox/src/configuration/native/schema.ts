@@ -167,7 +167,7 @@ export function dictionary(decode: Decoder): Decoder {
  * @example optional(boolean)(null, "mcp.strict_tool_names") remains absent after protobuf decoding.
  */
 export function optional(decode: Decoder): Decoder {
-  // biome-ignore lint/plugin/biome-rules/use-undefined: Native serde options accept explicit null, which protobuf JSON preserves as an unset field.
+  // biome-ignore lint/plugin/biome-configs/use-undefined: Native serde options accept explicit null, which protobuf JSON preserves as an unset field.
   return (value, field) => (value === null ? null : decode(value, field));
 }
 

@@ -76,7 +76,7 @@ describe("loadSandboxEnvironment", () => {
   );
   it.each([
     ["a non-array profile list", { profilePaths: "profile.yaml" }],
-    // biome-ignore lint/plugin/biome-rules/use-undefined: Settings JSON may contain a null profile path; it must not be treated as omission.
+    // biome-ignore lint/plugin/biome-configs/use-undefined: Settings JSON may contain a null profile path; it must not be treated as omission.
     ["an invalid profile path", { profilePaths: [null] }],
     ["an empty policy path", { policyPath: "" }],
     ["a control character in the image name", { image: "image\nsecret" }],
@@ -287,7 +287,7 @@ describe("loadSandboxEnvironment", () => {
   it.each([
     ["malformed JSON", "{"],
     ["null settings", "null"],
-    // biome-ignore lint/plugin/biome-rules/use-undefined: Settings JSON may explicitly set extension configuration to null; it must fail closed.
+    // biome-ignore lint/plugin/biome-configs/use-undefined: Settings JSON may explicitly set extension configuration to null; it must fail closed.
     ["null extension settings", settings(null)],
     ["unsupported security switch", settings({ enabled: false })],
     [

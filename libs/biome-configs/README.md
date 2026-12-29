@@ -6,14 +6,14 @@ Biome's [plugin package format](https://biomejs.dev/guides/publish-packages/).
 
 ## Usage
 
-Requires Biome 2.6 or later. The root installs `biome-rules` as a workspace
+Requires Biome 2.6 or later. The root installs `biome-configs` as a workspace
 dependency. Workspaces inherit plugin settings from the root configuration.
-Pi packages also extend `biome-rules/configs/pi` for domain and fixture interfaces.
+Pi packages also extend `biome-configs/configs/pi` for domain and fixture interfaces.
 The package remains private and is not published to npm. To use it in another
 project, install it from a local checkout:
 
 ```bash
-bun add --dev /path/to/this-repo/libs/biome-rules
+bun add --dev /path/to/this-repo/libs/biome-configs
 ```
 
 Add the presets to that project's `biome.jsonc`:
@@ -21,9 +21,9 @@ Add the presets to that project's `biome.jsonc`:
 ```jsonc
 {
   "plugins": [
-    "biome-rules/presets/source",
+    "biome-configs/presets/source",
     {
-      "path": "biome-rules/presets/tests",
+      "path": "biome-configs/presets/tests",
       "includes": ["**/*.test.ts", "**/*.integration.test.ts"]
     }
   ]
@@ -34,9 +34,9 @@ Add the presets to that project's `biome.jsonc`:
 `use-undefined`. `tests` enables `no-async-describe-callback` and
 `use-should-test-title`; its file scope belongs to the consuming configuration.
 To enable one rule instead, use its exported name, such as
-`"plugins": ["biome-rules/no-private-methods"]`. Package imports require qualified
+`"plugins": ["biome-configs/no-private-methods"]`. Package imports require qualified
 suppression names: replace `lint/plugin/<rule-name>` with
-`lint/plugin/biome-rules/<rule-name>`.
+`lint/plugin/biome-configs/<rule-name>`.
 
 ## [no-async-describe-callback](src/no-async-describe-callback.grit)
 
@@ -74,7 +74,7 @@ objects. Place a narrow suppression immediately above the line containing
 `null`, not above the start of a multiline statement:
 
 ```ts
-// biome-ignore lint/plugin/biome-rules/use-undefined: LSP requires null for an unversioned document.
+// biome-ignore lint/plugin/biome-configs/use-undefined: LSP requires null for an unversioned document.
 const document = { uri, version: null };
 ```
 
@@ -96,5 +96,5 @@ Keep `@biomejs/wasm-nodejs` pinned to the same version as the root
 Run only the custom-rule tests from the repository root:
 
 ```bash
-bun test libs/biome-rules
+bun test libs/biome-configs
 ```

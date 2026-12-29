@@ -54,7 +54,7 @@ function hasExpired(expiresAt: number): boolean {
 
 ### Implementation and test pairing
 
-**Files:** `**/*.ts`, except `libs/biome-rules/**/*.ts`.
+**Files:** `**/*.ts`, except `libs/biome-configs/**/*.ts`.
 
 - Every implementation `name.ts` MUST have a same-directory `name.test.ts` unit-test file; every `name.test.ts` MUST have its corresponding `name.ts` implementation.
 - An integration suite `name.integration.test.ts` MUST have a same-directory `name.ts` implementation. It supplements, but does not replace, `name.test.ts`.
@@ -84,7 +84,7 @@ function hasExpired(expiresAt: number): boolean {
 
 ## Package-specific guidance
 
-**Files:** `apps/**/*`, `libs/biome-rules/**/*`.
+**Files:** `apps/**/*`, `libs/biome-configs/**/*`.
 
 - For `apps/**/*`, treat package-specific READMEs as scoped guidance. In particular, sandbox prerequisites apply to sandbox deployment, not every package.
-- For changes to `libs/biome-rules/**/*`, read the custom-rule testing notes in `libs/biome-rules/README.md`.
+- For changes to `libs/biome-configs/**/*`, read the custom-rule testing notes in `libs/biome-configs/README.md`.

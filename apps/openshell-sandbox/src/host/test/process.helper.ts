@@ -32,7 +32,7 @@ export function processScenario(
     signal(_child, signal) {
       signals.push(signal);
       if (closeOnSignal) {
-        // biome-ignore lint/plugin/biome-rules/use-undefined: Node close reports a null exit code when termination is by signal.
+        // biome-ignore lint/plugin/biome-configs/use-undefined: Node close reports a null exit code when termination is by signal.
         child.emit("close", null, signal);
       }
     },

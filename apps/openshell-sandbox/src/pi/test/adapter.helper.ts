@@ -29,7 +29,7 @@ export function adapterFixture() {
   const sendMessage = mock((_message: { content: string }) => undefined);
   const confirm = mock(async () => false);
   const context: ExtensionCommandContext & ExtensionToolContext = Object.assign(
-    // biome-ignore lint/plugin/biome-rules/use-undefined: Object.create requires null for a prototype-free Pi context fixture.
+    // biome-ignore lint/plugin/biome-configs/use-undefined: Object.create requires null for a prototype-free Pi context fixture.
     Object.create(null) as ExtensionCommandContext & ExtensionToolContext,
     {
       cwd: "/project",
@@ -38,7 +38,7 @@ export function adapterFixture() {
     },
   );
   context.hasUI = true;
-  // biome-ignore lint/plugin/biome-rules/use-undefined: Object.create requires null for a prototype-free Pi API fixture.
+  // biome-ignore lint/plugin/biome-configs/use-undefined: Object.create requires null for a prototype-free Pi API fixture.
   const pi = Object.assign(Object.create(null) as ExtensionAPI, {
     on: (name: string, handler: SessionHandler) => events.set(name, handler),
     registerCommand: (name: string, command: { handler: CommandHandler }) =>

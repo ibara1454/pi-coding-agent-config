@@ -144,13 +144,13 @@ describe("credential", () => {
       credential(
         {
           name: "token",
-          // biome-ignore lint/plugin/biome-rules/use-undefined: Native credential YAML permits explicit null refresh metadata as an unset protobuf option.
+          // biome-ignore lint/plugin/biome-configs/use-undefined: Native credential YAML permits explicit null refresh metadata as an unset protobuf option.
           refresh: null,
           ["token_grant"]: {
             ["grant_type"]: "TOKEN-EXCHANGE",
             ["token_endpoint"]: "https://auth.example/token",
             ["cache_ttl_seconds"]: 30n,
-            // biome-ignore lint/plugin/biome-rules/use-undefined: Native token-grant YAML permits an explicit null subject-token option.
+            // biome-ignore lint/plugin/biome-configs/use-undefined: Native token-grant YAML permits an explicit null subject-token option.
             ["subject_token"]: null,
           },
         },
@@ -158,9 +158,9 @@ describe("credential", () => {
       ),
     ).toMatchObject({
       name: "token",
-      // biome-ignore lint/plugin/biome-rules/use-undefined: The protobuf JSON mapping must retain native null refresh metadata until SDK decoding.
+      // biome-ignore lint/plugin/biome-configs/use-undefined: The protobuf JSON mapping must retain native null refresh metadata until SDK decoding.
       refresh: null,
-      // biome-ignore lint/plugin/biome-rules/use-undefined: The protobuf JSON mapping must retain the explicit null subject-token option.
+      // biome-ignore lint/plugin/biome-configs/use-undefined: The protobuf JSON mapping must retain the explicit null subject-token option.
       tokenGrant: { grantType: 2, cacheTtl: "30s", subjectToken: null },
     });
   });

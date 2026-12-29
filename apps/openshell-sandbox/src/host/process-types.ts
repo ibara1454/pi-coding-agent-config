@@ -18,9 +18,9 @@ export interface ProcessResult {
 }
 
 export interface ProcessClose {
-  // biome-ignore lint/plugin/biome-rules/use-undefined: Node close reports a null exit code when the child exits by signal.
+  // biome-ignore lint/plugin/biome-configs/use-undefined: Node close reports a null exit code when the child exits by signal.
   readonly exitCode: number | null;
-  // biome-ignore lint/plugin/biome-rules/use-undefined: Node close reports a null signal when the child exits with a numeric code.
+  // biome-ignore lint/plugin/biome-configs/use-undefined: Node close reports a null signal when the child exits with a numeric code.
   readonly signal: string | null;
 }
 

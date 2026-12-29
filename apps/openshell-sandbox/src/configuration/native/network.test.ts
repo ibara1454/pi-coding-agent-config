@@ -156,11 +156,11 @@ describe("endpoint", () => {
       mcp: { versions: ["2025-11-25"], strictToolNames: false },
     });
     expect(
-      // biome-ignore lint/plugin/biome-rules/use-undefined: Native profile YAML permits null rules, distinct from the invalid explicit empty list.
+      // biome-ignore lint/plugin/biome-configs/use-undefined: Native profile YAML permits null rules, distinct from the invalid explicit empty list.
       endpoint(true)({ host: "api.example", rules: null }, "endpoint"),
     ).toMatchObject({
       host: "api.example",
-      // biome-ignore lint/plugin/biome-rules/use-undefined: Explicit native null rules must remain null in protobuf JSON before SDK decoding.
+      // biome-ignore lint/plugin/biome-configs/use-undefined: Explicit native null rules must remain null in protobuf JSON before SDK decoding.
       rules: null,
     });
   });

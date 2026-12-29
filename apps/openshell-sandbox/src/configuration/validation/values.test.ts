@@ -45,7 +45,7 @@ describe("object", () => {
   });
 
   it.each([
-    // biome-ignore lint/plugin/biome-rules/use-undefined: Explicit JSON null is invalid where a configuration mapping is required.
+    // biome-ignore lint/plugin/biome-configs/use-undefined: Explicit JSON null is invalid where a configuration mapping is required.
     ["null", null],
     ["an array", []],
     ["a primitive", "image"],
@@ -86,7 +86,7 @@ describe("array", () => {
   });
 
   it.each([
-    // biome-ignore lint/plugin/biome-rules/use-undefined: Explicit JSON null is invalid where a configuration array is required.
+    // biome-ignore lint/plugin/biome-configs/use-undefined: Explicit JSON null is invalid where a configuration array is required.
     ["null", null],
     ["an object", {}],
     ["a string", ""],
@@ -117,7 +117,7 @@ describe("freeze", () => {
     const source = Object.freeze({ enabled: true });
     expect(freeze(source)).toBe(source);
     expect(freeze("value")).toBe("value");
-    // biome-ignore lint/plugin/biome-rules/use-undefined: Freezing a configuration graph must preserve explicit JSON null leaves.
+    // biome-ignore lint/plugin/biome-configs/use-undefined: Freezing a configuration graph must preserve explicit JSON null leaves.
     expect(freeze(null)).toBeNull();
   });
 });

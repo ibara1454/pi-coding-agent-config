@@ -1,5 +1,5 @@
 {
-  "name": "biome-rules",
+  "name": "biome-configs",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -17,7 +17,7 @@
   "scripts": {
     "lint": "biome check --error-on-warnings .",
     "lint:fix": "biome check --write --error-on-warnings .",
-    "test": "bun test --cwd=../.. ./libs/biome-rules --coverage --coverage-dir=./libs/biome-rules/coverage --only-failures",
+    "test": "bun test --cwd=../.. ./libs/biome-configs --coverage --coverage-dir=./libs/biome-configs/coverage --only-failures",
     "test:stress": "bun test --preload ../../test/setup.ts --isolate --randomize --rerun-each 5",
     "typecheck": "bun check --project tsconfig.json"
   }

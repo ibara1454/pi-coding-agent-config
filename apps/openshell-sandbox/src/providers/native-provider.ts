@@ -95,7 +95,7 @@ async function createAndScrub(
   source: (name: string) => string | undefined,
   capture: () => void,
 ): Promise<ProviderResponse> {
-  // biome-ignore lint/plugin/biome-rules/use-undefined: A null prototype preserves every native-valid environment key, including __proto__.
+  // biome-ignore lint/plugin/biome-configs/use-undefined: A null prototype preserves every native-valid environment key, including __proto__.
   const credentials: Record<string, string> = Object.create(null);
   try {
     gateway.signal.throwIfAborted();

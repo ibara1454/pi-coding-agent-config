@@ -375,13 +375,13 @@ describe("snapshot mutations", () => {
           documentChanges: [
             { kind: "create", uri: first },
             {
-              // biome-ignore lint/plugin/biome-rules/use-undefined: LSP TextDocumentEdit requires null for an unversioned document identifier.
+              // biome-ignore lint/plugin/biome-configs/use-undefined: LSP TextDocumentEdit requires null for an unversioned document identifier.
               textDocument: { uri: first, version: null },
               edits: [replacement(0, 0, "hello")],
             },
             { kind: "rename", oldUri: first, newUri: second },
             {
-              // biome-ignore lint/plugin/biome-rules/use-undefined: LSP TextDocumentEdit requires null for an unversioned document identifier.
+              // biome-ignore lint/plugin/biome-configs/use-undefined: LSP TextDocumentEdit requires null for an unversioned document identifier.
               textDocument: { uri: second, version: null },
               edits: [replacement(0, renamedTextLength, "world")],
             },
@@ -437,7 +437,7 @@ describe("snapshot mutations", () => {
             {
               textDocument: {
                 uri: fileToUri("/project/ref.ts"),
-                // biome-ignore lint/plugin/biome-rules/use-undefined: LSP TextDocumentEdit requires null for an unversioned document identifier.
+                // biome-ignore lint/plugin/biome-configs/use-undefined: LSP TextDocumentEdit requires null for an unversioned document identifier.
                 version: null,
               },
               edits: [replacement(0, referenceTextEndOffset, "new")],
@@ -450,7 +450,7 @@ describe("snapshot mutations", () => {
             {
               textDocument: {
                 uri: fileToUri("/project/pending.ts"),
-                // biome-ignore lint/plugin/biome-rules/use-undefined: LSP TextDocumentEdit requires null for an unversioned document identifier.
+                // biome-ignore lint/plugin/biome-configs/use-undefined: LSP TextDocumentEdit requires null for an unversioned document identifier.
                 version: null,
               },
               edits: [replacement(0, referenceTextEndOffset, "new")],
@@ -489,7 +489,7 @@ describe("snapshot mutations", () => {
             {
               textDocument: {
                 uri: fileToUri("/project/other.ts"),
-                // biome-ignore lint/plugin/biome-rules/use-undefined: LSP TextDocumentEdit requires null for an unversioned document identifier.
+                // biome-ignore lint/plugin/biome-configs/use-undefined: LSP TextDocumentEdit requires null for an unversioned document identifier.
                 version: null,
               },
               edits: [replacement(0, referenceTextEndOffset, "new")],
@@ -497,7 +497,7 @@ describe("snapshot mutations", () => {
             {
               textDocument: {
                 uri: fileToUri("/project/ref.ts"),
-                // biome-ignore lint/plugin/biome-rules/use-undefined: LSP TextDocumentEdit requires null for an unversioned document identifier.
+                // biome-ignore lint/plugin/biome-configs/use-undefined: LSP TextDocumentEdit requires null for an unversioned document identifier.
                 version: null,
               },
               edits: [replacement(0, referenceTextEndOffset, "new")],
@@ -846,7 +846,7 @@ describe("resource operations", () => {
             { kind: "delete", uri },
             { kind: "create", uri },
             {
-              // biome-ignore lint/plugin/biome-rules/use-undefined: LSP TextDocumentEdit requires null for an unversioned document identifier.
+              // biome-ignore lint/plugin/biome-configs/use-undefined: LSP TextDocumentEdit requires null for an unversioned document identifier.
               textDocument: { uri, version: null },
               edits: [replacement(0, 0, "new")],
             },
@@ -1124,7 +1124,7 @@ describe("canonical document aliases and mutation-time snapshots", () => {
 describe("untrusted workspace edit metadata", () => {
   describe("applyWorkspaceEdit", () => {
     it.each([
-      // biome-ignore lint/plugin/biome-rules/use-undefined: Deliberately reject an external JSON null WorkspaceEdit.
+      // biome-ignore lint/plugin/biome-configs/use-undefined: Deliberately reject an external JSON null WorkspaceEdit.
       ["the workspace edit is null", null, "Invalid WorkspaceEdit"],
       [
         "documentChanges is not an array",
@@ -1215,7 +1215,7 @@ describe("untrusted workspace edit metadata", () => {
       ],
       [
         "the annotation data is malformed",
-        // biome-ignore lint/plugin/biome-rules/use-undefined: Deliberately reject external JSON null change annotation metadata.
+        // biome-ignore lint/plugin/biome-configs/use-undefined: Deliberately reject external JSON null change annotation metadata.
         { known: null },
         "known",
         "Invalid change annotation",
@@ -1281,7 +1281,7 @@ describe("untrusted workspace edit metadata", () => {
 
     it("should combine edits into one snapshot-relative mutation when document buckets mix null and absent versions", async () => {
       const fixture = memoryFiles({ "/project/a.ts": "old" });
-      // biome-ignore lint/plugin/biome-rules/use-undefined: LSP TextDocumentEdit requires null for an unversioned document identifier.
+      // biome-ignore lint/plugin/biome-configs/use-undefined: LSP TextDocumentEdit requires null for an unversioned document identifier.
       const textDocument = { uri: fileToUri("/project/a.ts"), version: null };
       const result = await applyWorkspaceEdit(
         {

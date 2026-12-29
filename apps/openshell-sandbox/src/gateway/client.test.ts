@@ -134,7 +134,7 @@ describe("connectGateway", () => {
     try {
       const closed = Promise.withResolvers<ProcessClose>();
       fixture.sdk.client.raw.health = () => {
-        // biome-ignore lint/plugin/biome-rules/use-undefined: Node child close reports null when no termination signal was received.
+        // biome-ignore lint/plugin/biome-configs/use-undefined: Node child close reports null when no termination signal was received.
         closed.resolve({ exitCode: 1, signal: null });
         return Promise.reject(new Error("not ready"));
       };

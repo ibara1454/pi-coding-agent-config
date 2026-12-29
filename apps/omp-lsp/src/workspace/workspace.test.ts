@@ -83,7 +83,7 @@ function fixture() {
     },
   };
   spyOn(config, "loadLspConfig").mockResolvedValue(loaded);
-  // biome-ignore lint/plugin/biome-rules/use-undefined: Model the LSP null result for methods with no response data.
+  // biome-ignore lint/plugin/biome-configs/use-undefined: Model the LSP null result for methods with no response data.
   const request = mock<LanguageServer["request"]>().mockResolvedValue(null);
   const server: LanguageServer = {
     config: serverConfig,
@@ -583,10 +583,10 @@ describe("LspWorkspace.execute", () => {
       }
       return Promise.resolve(stat());
     });
-    // biome-ignore lint/plugin/biome-rules/use-undefined: LSP willRenameFiles uses null when a server contributes no edits.
+    // biome-ignore lint/plugin/biome-configs/use-undefined: LSP willRenameFiles uses null when a server contributes no edits.
     request.mockResolvedValue(null);
     const secondRequest =
-      // biome-ignore lint/plugin/biome-rules/use-undefined: LSP willRenameFiles uses null when a server contributes no edits.
+      // biome-ignore lint/plugin/biome-configs/use-undefined: LSP willRenameFiles uses null when a server contributes no edits.
       mock<LanguageServer["request"]>().mockResolvedValue(null);
     const second: LanguageServer = {
       ...server,
@@ -1170,7 +1170,7 @@ describe("LspWorkspace.execute", () => {
     );
     expect(request).toHaveBeenCalledWith(
       "rust-analyzer/reloadWorkspace",
-      // biome-ignore lint/plugin/biome-rules/use-undefined: rust-analyzer reloadWorkspace is a parameterless JSON-RPC request.
+      // biome-ignore lint/plugin/biome-configs/use-undefined: rust-analyzer reloadWorkspace is a parameterless JSON-RPC request.
       null,
       expect.any(AbortSignal),
     );
@@ -1190,7 +1190,7 @@ describe("LspWorkspace.execute", () => {
   it("should cancel server startup and release its deadline when the action exceeds the minimum timeout", async () => {
     const { loaded, get, poolFactory } = fixture();
     loaded.settings.lazy = true;
-    // biome-ignore lint/plugin/biome-rules/use-undefined: A null-prototype object safely models the opaque host timer handle.
+    // biome-ignore lint/plugin/biome-configs/use-undefined: A null-prototype object safely models the opaque host timer handle.
     const timerHandle: NodeJS.Timeout = Object.create(null);
     const schedule = spyOn(timers, "setTimeout").mockReturnValue(timerHandle);
     const clear = spyOn(timers, "clearTimeout").mockReturnValue(undefined);
@@ -1347,7 +1347,7 @@ describe("LspWorkspace.execute", () => {
           command: { title: "Fix", command: "test.fixUnused" },
         },
       ])
-      // biome-ignore lint/plugin/biome-rules/use-undefined: LSP workspace/executeCommand may return a JSON null result.
+      // biome-ignore lint/plugin/biome-configs/use-undefined: LSP workspace/executeCommand may return a JSON null result.
       .mockResolvedValue(null);
     const workspace = await createWorkspace(poolFactory);
 
@@ -1490,7 +1490,7 @@ describe("LspWorkspace.execute", () => {
       );
       expect(transaction.mock.calls.at(-1)?.[0]).toEqual({
         documentChanges: [
-          // biome-ignore lint/plugin/biome-rules/use-undefined: LSP TextDocumentEdit requires null for an unversioned document identifier.
+          // biome-ignore lint/plugin/biome-configs/use-undefined: LSP TextDocumentEdit requires null for an unversioned document identifier.
           { textDocument: { uri, version: null }, edits: [first, independent] },
           {
             kind: "rename",
@@ -1582,7 +1582,7 @@ describe("LspWorkspace.execute", () => {
     expect(disabled.isError).toBe(true);
     expect(disabled.text).toContain("Code action disabled: Read-only document");
     diagnostics.mockRejectedValueOnce(new Error("diagnostics disconnected"));
-    // biome-ignore lint/plugin/biome-rules/use-undefined: An LSP action request may return null.
+    // biome-ignore lint/plugin/biome-configs/use-undefined: An LSP action request may return null.
     request.mockResolvedValue(null);
     const unavailable = await workspace.execute(target);
     expect(unavailable.isError).toBe(true);
@@ -1710,7 +1710,7 @@ function registerDocumentActionTests(): void {
         { contents: "x".repeat(outputLimit + 1) },
         `${"x".repeat(outputLimit)}\n…output truncated at 60000 characters…`,
       ],
-      // biome-ignore lint/plugin/biome-rules/use-undefined: The LSP hover response may be null.
+      // biome-ignore lint/plugin/biome-configs/use-undefined: The LSP hover response may be null.
       ["missing hover information", "hover", null, "No hover information"],
       ["empty document symbols", "symbols", [], "No symbols found"],
     ] as const)(
@@ -1884,13 +1884,13 @@ function registerDocumentActionTests(): void {
       expect(transaction.mock.calls.at(-1)?.[0]).toEqual({
         documentChanges: [
           {
-            // biome-ignore lint/plugin/biome-rules/use-undefined: Aggregated reference edits are unversioned.
+            // biome-ignore lint/plugin/biome-configs/use-undefined: Aggregated reference edits are unversioned.
             textDocument: { uri, version: null },
             edits: [{ ...reference, annotationId: "test-server:reference" }],
           },
           { ...sidecar, annotationId: "test-server:sidecar" },
           {
-            // biome-ignore lint/plugin/biome-rules/use-undefined: Aggregated reference edits are unversioned.
+            // biome-ignore lint/plugin/biome-configs/use-undefined: Aggregated reference edits are unversioned.
             textDocument: { uri, version: null },
             edits: [
               {
@@ -2318,7 +2318,7 @@ describe("LspWorkspace.afterMutation", () => {
   it("should bound the response and cancel pending feedback without reversing a successful host edit when feedback stalls", async () => {
     const { loaded, poolFactory } = fixture();
     loaded.settings.lazy = true;
-    // biome-ignore lint/plugin/biome-rules/use-undefined: A null-prototype object safely models the opaque host timer handle.
+    // biome-ignore lint/plugin/biome-configs/use-undefined: A null-prototype object safely models the opaque host timer handle.
     const timerHandle: NodeJS.Timeout = Object.create(null);
     const schedule = spyOn(timers, "setTimeout").mockReturnValue(timerHandle);
     const clear = spyOn(timers, "clearTimeout").mockReturnValue(undefined);
