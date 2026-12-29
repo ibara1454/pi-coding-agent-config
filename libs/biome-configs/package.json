@@ -1,0 +1,16 @@
+{
+  "name": "biome-configs",
+  "private": true,
+  "version": "1.0.0",
+  "files": [
+    "biome-manifest.json",
+    "configs"
+  ],
+  "exports": {
+    "biome": "./biome-manifest.json"
+  },
+  "scripts": {
+    "lint": "biome check --error-on-warnings .",
+    "lint:fix": "biome check --write --error-on-warnings ."
+  }
+}
