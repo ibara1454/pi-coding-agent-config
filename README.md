@@ -176,7 +176,7 @@ Run all lint and type-check tasks through Turborepo:
 bun run check
 ```
 
-Check formatting, import organization, and the lint policy in [`biome.jsonc`](biome.jsonc)
+Check formatting, import organization, and the [base lint policy](libs/biome-configs/configs/base.jsonc)
 ([rule policy and explanations](docs/lint-policy.md)):
 
 ```bash

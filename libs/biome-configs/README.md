@@ -1,13 +1,14 @@
 # Custom Biome rules
 
 Custom `.grit` rules and colocated integration tests live in `src/`.
-[`biome-manifest.json`](biome-manifest.json) exports the rules, presets, and Pi configuration through
+[`biome-manifest.json`](biome-manifest.json) exports rules, presets, and both configurations through
 Biome's [plugin package format](https://biomejs.dev/guides/publish-packages/).
 
 ## Usage
 
 Requires Biome 2.6 or later. The root installs `biome-configs` as a workspace
-dependency. Workspaces inherit plugin settings from the root configuration.
+dependency. The root extends `biome-configs/configs/base` for formatting, assist,
+lint rules, plugin presets, and Bun test globals. Workspaces inherit this policy.
 Pi packages also extend `biome-configs/configs/pi` for domain and fixture interfaces.
 The package remains private and is not published to npm. To use it in another
 project, install it from a local checkout:

@@ -1,6 +1,9 @@
 {
   "version": 1,
-  "configs": [{ "pi": "./configs/pi.jsonc" }],
+  "configs": [
+    { "base": "./configs/base.jsonc" },
+    { "pi": "./configs/pi.jsonc" }
+  ],
   "plugins": {
     "rules": [
       { "no-async-describe-callback": "./src/no-async-describe-callback.grit" },
