@@ -1,18 +1,5 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.3/schema.json",
   "root": false,
-  "extends": ["../../biome.jsonc", "biome-configs/configs/pi"],
-  "overrides": [
-    {
-      "includes": ["src/index.ts"],
-      "linter": {
-        "rules": {
-          "style": {
-            // Pi loads extension entrypoints through their default-exported factories.
-            "noDefaultExport": "off"
-          }
-        }
-      }
-    }
-  ]
+  "extends": ["../../biome.jsonc", "biome-configs/configs/pi"]
 }

@@ -28,17 +28,6 @@
   },
   "overrides": [
     {
-      "includes": ["src/index.ts"],
-      "linter": {
-        "rules": {
-          "style": {
-            // Pi loads extension entrypoints through their default-exported factories.
-            "noDefaultExport": "off"
-          }
-        }
-      }
-    },
-    {
       "includes": ["**/*.test.ts"],
       "linter": {
         "rules": {

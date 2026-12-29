@@ -7,9 +7,9 @@ every rule enabled by the preset or the custom Grit plugins.
 
 Every workspace inherits the root configuration. Pi packages also extend
 `biome-configs/configs/pi` to allow named re-exports in domain interfaces and
-shared fixture interfaces. Override globs are relative to the package. Keep
-package-specific rules in the package's `biome.jsonc`. App configs allow
-default exports only in their Pi factory entrypoint, `src/index.ts`.
+shared fixture interfaces. This shared config allows default exports only in
+the Pi factory entrypoint, `src/index.ts`. Override globs are relative to the
+package. Keep package-specific rules in the package's `biome.jsonc`.
 
 The following checks are enforced as errors:
 `useMathMinMax`, `noConditionalExpect`, `noIdenticalTestTitle`, and

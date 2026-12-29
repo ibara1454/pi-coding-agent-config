@@ -2,6 +2,17 @@
   "$schema": "https://biomejs.dev/schemas/2.6.3/schema.json",
   "overrides": [
     {
+      "includes": ["src/index.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            // Pi loads extension entrypoints through their default-exported factories.
+            "noDefaultExport": "off"
+          }
+        }
+      }
+    },
+    {
       "includes": ["src/**/index.ts", "src/**/test/index.helper.ts"],
       "linter": {
         "rules": {
