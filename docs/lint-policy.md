@@ -5,11 +5,11 @@ Biome's `all` preset with explicit project decisions and comments explaining dis
 rules. This reference covers the 29 rules reviewed during the lint cleanup, not
 every rule enabled by the preset or the custom Grit plugins.
 
-Every workspace under `apps/*` and `libs/*` has a `biome.jsonc` with
-`"root": false` and `"extends": "//"` to inherit the root configuration. Put
-package-specific rules and `overrides` in that package's file; override globs
-are relative to the package. App configs allow default exports only in their
-Pi factory entrypoint, `src/index.ts`.
+Every workspace inherits the root configuration. Pi packages also extend
+`apps/biome.shared.jsonc` to allow named re-exports in domain interfaces and
+shared fixture interfaces. Override globs are relative to the package. Keep
+package-specific rules in the package's `biome.jsonc`. App configs allow
+default exports only in their Pi factory entrypoint, `src/index.ts`.
 
 The following checks are enforced as errors:
 `useMathMinMax`, `noConditionalExpect`, `noIdenticalTestTitle`, and

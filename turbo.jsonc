@@ -4,6 +4,7 @@
     "test/setup.ts",
     "bunfig.toml",
     "biome.jsonc",
+    "apps/biome.shared.jsonc",
     // All workspaces load this plugin through the root Biome config.
     // Track its exports, presets, and rules to invalidate cached lint results.
     "libs/biome-rules/package.json",
