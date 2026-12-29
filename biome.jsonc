@@ -2,9 +2,9 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.3/schema.json",
   "plugins": [
-    "biome-rules/presets/source",
+    "biome-configs/presets/source",
     {
-      "path": "biome-rules/presets/tests",
+      "path": "biome-configs/presets/tests",
       "includes": ["**/*.test.ts", "**/*.integration.test.ts"]
     }
   ],

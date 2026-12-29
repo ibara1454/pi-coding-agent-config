@@ -98,7 +98,7 @@ export function gateway(options: GatewayOptions = {}) {
   const created = new Map<string, string>();
   const importedProfiles = new Map<string, ProviderProfile>();
   const owned: OwnedResource[] = [];
-  // biome-ignore lint/plugin/biome-rules/use-undefined: Object.create requires null for a prototype-free native gateway fixture.
+  // biome-ignore lint/plugin/biome-configs/use-undefined: Object.create requires null for a prototype-free native gateway fixture.
   const handle: ManagedGateway = Object.assign(Object.create(null), {
     instanceId: "00000000-0000-4000-8000-000000000001",
     signal: new AbortController().signal,

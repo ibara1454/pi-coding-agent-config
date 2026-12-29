@@ -50,7 +50,7 @@ function fixture(
     content: "segment",
     visible: true,
   });
-  // biome-ignore lint/plugin/biome-rules/use-undefined: An inert null-prototype handle allocates no timer.
+  // biome-ignore lint/plugin/biome-configs/use-undefined: An inert null-prototype handle allocates no timer.
   const timer: NodeJS.Timeout = Object.create(null);
   spyOn(globalThis, "setInterval").mockReturnValue(timer);
   spyOn(globalThis, "clearInterval").mockReturnValue(undefined);

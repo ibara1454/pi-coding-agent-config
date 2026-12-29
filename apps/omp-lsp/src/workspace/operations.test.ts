@@ -173,7 +173,7 @@ describe("normalizeDiagnostics", () => {
     },
     {
       condition: "a finding is not an object",
-      // biome-ignore lint/plugin/biome-rules/use-undefined: Deliberately reject a null diagnostic from the LSP server.
+      // biome-ignore lint/plugin/biome-configs/use-undefined: Deliberately reject a null diagnostic from the LSP server.
       value: [null],
       error: "Invalid diagnostic response",
     },
@@ -345,7 +345,7 @@ describe("locations", () => {
   });
 
   it("should return no navigation targets when the server returns null", () => {
-    // biome-ignore lint/plugin/biome-rules/use-undefined: LSP navigation uses null when no target exists.
+    // biome-ignore lint/plugin/biome-configs/use-undefined: LSP navigation uses null when no target exists.
     expect(locations(null)).toEqual([]);
   });
 

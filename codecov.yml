@@ -41,7 +41,7 @@ component_management:
       name: openshell-sandbox
       paths:
         - apps/openshell-sandbox/**
-    - component_id: biome-rules
-      name: biome-rules
+    - component_id: biome-configs
+      name: biome-configs
       paths:
-        - libs/biome-rules/**
+        - libs/biome-configs/**

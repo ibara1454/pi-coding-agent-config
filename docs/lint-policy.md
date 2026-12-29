@@ -6,7 +6,7 @@ rules. This reference covers the 29 rules reviewed during the lint cleanup, not
 every rule enabled by the preset or the custom Grit plugins.
 
 Every workspace inherits the root configuration. Pi packages also extend
-`biome-rules/configs/pi` to allow named re-exports in domain interfaces and
+`biome-configs/configs/pi` to allow named re-exports in domain interfaces and
 shared fixture interfaces. Override globs are relative to the package. Keep
 package-specific rules in the package's `biome.jsonc`. App configs allow
 default exports only in their Pi factory entrypoint, `src/index.ts`.

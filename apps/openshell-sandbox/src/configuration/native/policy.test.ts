@@ -108,7 +108,7 @@ network_middlewares:
       endpoints: { include: ["api.example"], exclude: ["private.example"] },
       config: {
         nested: { enabled: true, count: 3 },
-        // biome-ignore lint/plugin/biome-rules/use-undefined: Middleware configuration is arbitrary JSON and must preserve null array leaves.
+        // biome-ignore lint/plugin/biome-configs/use-undefined: Middleware configuration is arbitrary JSON and must preserve null array leaves.
         choices: [null, false, MIDDLEWARE_CHOICE],
       },
     });

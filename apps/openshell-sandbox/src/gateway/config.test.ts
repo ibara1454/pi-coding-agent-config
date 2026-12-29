@@ -169,7 +169,7 @@ describe("prepareGatewayTls", () => {
               Object.defineProperty(child, "exitCode", {
                 value: FAILED_EXIT_CODE,
               });
-              // biome-ignore lint/plugin/biome-rules/use-undefined: Node child close reports null when no termination signal was received.
+              // biome-ignore lint/plugin/biome-configs/use-undefined: Node child close reports null when no termination signal was received.
               child.emit("close", FAILED_EXIT_CODE, null);
             });
             return child;

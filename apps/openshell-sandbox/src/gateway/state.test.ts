@@ -189,7 +189,7 @@ describe("createGatewayState", () => {
         closed: close.promise,
         terminate: () => {
           order.push("process");
-          // biome-ignore lint/plugin/biome-rules/use-undefined: Node child close reports a null signal for a numeric exit.
+          // biome-ignore lint/plugin/biome-configs/use-undefined: Node child close reports a null signal for a numeric exit.
           close.resolve({ exitCode: 0, signal: null });
           retriable = true;
           return Promise.resolve();

@@ -15,7 +15,7 @@ const declaration: ProviderDeclaration = {
 
 const malformedProviders: [string, unknown][] = [
   ["a malformed provider array", {}],
-  // biome-ignore lint/plugin/biome-rules/use-undefined: Settings JSON may contain a null provider declaration; validation must reject it.
+  // biome-ignore lint/plugin/biome-configs/use-undefined: Settings JSON may contain a null provider declaration; validation must reject it.
   ["a non-object declaration", [null]],
   ["an unknown declaration field", [{ ...declaration, refresh: true }]],
   ["an invalid provider name", [{ ...declaration, name: "../escape" }]],

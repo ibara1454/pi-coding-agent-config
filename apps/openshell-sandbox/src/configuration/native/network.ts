@@ -108,7 +108,7 @@ function mcp(profile: boolean): Decoder {
 function profileRules(decode: Decoder): Decoder {
   return (value, field) => {
     if (value === null) {
-      // biome-ignore lint/plugin/biome-rules/use-undefined: Native profile rules accept explicit null, which protobuf JSON decodes as an unset list.
+      // biome-ignore lint/plugin/biome-configs/use-undefined: Native profile rules accept explicit null, which protobuf JSON decodes as an unset list.
       return null;
     }
     const result = list(decode)(value, field);

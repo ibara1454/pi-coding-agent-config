@@ -35,7 +35,7 @@ main();
  */
 export function lintRule(rule: string, source: string) {
   using files = new MemoryFileSystem();
-  const packagePath = "/project/node_modules/biome-rules";
+  const packagePath = "/project/node_modules/biome-configs";
   for (const filename of ["package.json", "biome-manifest.json"]) {
     files.insert(
       `${packagePath}/${filename}`,
@@ -54,7 +54,7 @@ export function lintRule(rule: string, source: string) {
   const settings = workspace.updateSettings({
     projectKey,
     workspaceDirectory: "/project",
-    configuration: { plugins: [`biome-rules/${rule}`] },
+    configuration: { plugins: [`biome-configs/${rule}`] },
   });
   if (settings.diagnostics.length > 0) {
     throw new Error(JSON.stringify(settings.diagnostics));

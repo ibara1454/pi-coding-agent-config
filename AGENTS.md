@@ -45,7 +45,7 @@ Before editing and before delivery, ask: **Which requested behavior, observed fa
 - `apps/omp-welcome/` — self-contained ESM welcome-header Pi package with Bun tests.
 - `apps/provider-base-url-overrides/` — private ESM Pi package with scoped README and Bun tests.
 - `apps/openshell-sandbox/` — OpenShell-backed model Bash with colocated unit and integration tests.
-- `libs/biome-rules/` — custom GritQL rules with colocated Bun integration tests.
+- `libs/biome-configs/` — custom GritQL rules with colocated Bun integration tests.
 - `config/pi/` — Pi configuration, runtime ignore rules, managed binary metadata, and npm package state.
 - `package.json` and `bun.lock` — authoritative Bun workspace definition and dependency lock.
 
@@ -68,7 +68,7 @@ bun test apps/provider-base-url-overrides
 bun test apps/omp-status-line
 bun test apps/omp-welcome
 bun test apps/openshell-sandbox
-bun test libs/biome-rules
+bun test libs/biome-configs
 ```
 
 ## Important Files

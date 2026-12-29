@@ -92,7 +92,7 @@ describe("string", () => {
   it("should preserve numeric-looking identities when passed as strings", () => {
     expect(string("1000", "user")).toBe("1000");
   });
-  // biome-ignore lint/plugin/biome-rules/use-undefined: Native YAML null is invalid for a required string, not an absent identity.
+  // biome-ignore lint/plugin/biome-configs/use-undefined: Native YAML null is invalid for a required string, not an absent identity.
   it.each([NUMERIC_USER_ID, null, "a\0b"])(
     "should reject when the input is %p",
     (value) => invalid(() => string(value, "user")),
@@ -102,7 +102,7 @@ describe("string", () => {
 describe("boolean", () => {
   it("should preserve explicit false when the input is a boolean", () =>
     expect(boolean(false, "flag")).toBe(false));
-  // biome-ignore lint/plugin/biome-rules/use-undefined: Native YAML null is invalid for a required boolean, not explicit false.
+  // biome-ignore lint/plugin/biome-configs/use-undefined: Native YAML null is invalid for a required boolean, not explicit false.
   it.each(["false", 0, null])("should reject when the input is %p", (value) =>
     invalid(() => boolean(value, "flag")),
   );
@@ -170,7 +170,7 @@ describe("list", () => {
     expect(list(string)([], "items")).toEqual([]);
     expect(list(string)(["a", "b"], "items")).toEqual(["a", "b"]);
   });
-  // biome-ignore lint/plugin/biome-rules/use-undefined: Native YAML null is invalid for a required list and must not decode as an empty list.
+  // biome-ignore lint/plugin/biome-configs/use-undefined: Native YAML null is invalid for a required list and must not decode as an empty list.
   it.each([[null], [{}], [["ok", INVALID_MEMBER]]])(
     "should reject when members or list input are invalid: %p",
     (value) => invalid(() => list(string)(value, "items")),
@@ -183,7 +183,7 @@ describe("dictionary", () => {
       first: false,
       second: true,
     }));
-  // biome-ignore lint/plugin/biome-rules/use-undefined: Native YAML null is invalid for a required dictionary, not an empty mapping.
+  // biome-ignore lint/plugin/biome-configs/use-undefined: Native YAML null is invalid for a required dictionary, not an empty mapping.
   it.each([[[]], [null], [{ first: "true" }]])(
     "should reject when the map or its values are invalid: %p",
     (value) => invalid(() => dictionary(boolean)(value, "map")),
@@ -192,7 +192,7 @@ describe("dictionary", () => {
 
 describe("optional", () => {
   it("should retain null as absence when the option is explicitly null", () =>
-    // biome-ignore lint/plugin/biome-rules/use-undefined: Native optional YAML null must remain null in protobuf JSON until SDK decoding.
+    // biome-ignore lint/plugin/biome-configs/use-undefined: Native optional YAML null must remain null in protobuf JSON until SDK decoding.
     expect(optional(boolean)(null, "flag")).toBeNull());
   it("should decode present values and reject malformed ones when supplied", () => {
     expect(optional(boolean)(false, "flag")).toBe(false);

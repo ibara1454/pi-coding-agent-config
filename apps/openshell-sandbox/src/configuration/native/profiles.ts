@@ -78,7 +78,7 @@ function profile(value: unknown, field: string): JsonObject {
       !Array.isArray(discovery["credentials"]) ||
       discovery["credentials"].length === 0
     ) {
-      // biome-ignore lint/plugin/biome-rules/use-undefined: Protobuf JSON null leaves discovery unset after native empty-reference normalization.
+      // biome-ignore lint/plugin/biome-configs/use-undefined: Protobuf JSON null leaves discovery unset after native empty-reference normalization.
       result["discovery"] = null;
     }
   }

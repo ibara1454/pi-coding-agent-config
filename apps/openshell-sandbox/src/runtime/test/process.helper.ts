@@ -36,7 +36,7 @@ export function runtimeTestProcesses(
       if (!managed) {
         child.stdout?.emit("data", Buffer.from(stdout));
         Object.defineProperty(child, "exitCode", { value: 0 });
-        // biome-ignore lint/plugin/biome-rules/use-undefined: Node child close uses null for an absent termination signal.
+        // biome-ignore lint/plugin/biome-configs/use-undefined: Node child close uses null for an absent termination signal.
         child.emit("close", 0, null);
       }
     });
@@ -47,7 +47,7 @@ export function runtimeTestProcesses(
     spawn: spawnEffect,
     signal: (child, signal) => {
       Object.defineProperty(child, "signalCode", { value: signal });
-      // biome-ignore lint/plugin/biome-rules/use-undefined: Node child close uses null for an absent exit code after signal termination.
+      // biome-ignore lint/plugin/biome-configs/use-undefined: Node child close uses null for an absent exit code after signal termination.
       queueMicrotask(() => child.emit("close", null, signal));
     },
   };

@@ -19,7 +19,7 @@ describe("runHostProcess", () => {
     const scenario = processScenario((child) => {
       child.stdout?.emit("data", Buffer.from("abcdef"));
       child.stderr?.emit("data", Buffer.from("secret-tail"));
-      // biome-ignore lint/plugin/biome-rules/use-undefined: Node close reports a null signal after a numeric exit.
+      // biome-ignore lint/plugin/biome-configs/use-undefined: Node close reports a null signal after a numeric exit.
       child.emit("close", NONZERO_EXIT, null);
     });
     const launch = spyOn(scenario.effects, "spawn");
@@ -65,7 +65,7 @@ describe("runHostProcess", () => {
     controller.abort();
     expect(scenario.signals).toEqual([]);
     await child.terminate();
-    // biome-ignore lint/plugin/biome-rules/use-undefined: Node close reports a null exit code after signal termination.
+    // biome-ignore lint/plugin/biome-configs/use-undefined: Node close reports a null exit code after signal termination.
     expect(await child.closed).toEqual({ exitCode: null, signal: "SIGTERM" });
   });
 
@@ -128,10 +128,10 @@ describe("runHostProcess", () => {
     ).catch((error) => error);
     expect(failure).toBeInstanceOf(HostProcessError);
     expect(scenario.signals).toEqual(["SIGTERM", "SIGKILL"]);
-    // biome-ignore lint/plugin/biome-rules/use-undefined: Node close reports a null exit code after signal termination.
+    // biome-ignore lint/plugin/biome-configs/use-undefined: Node close reports a null exit code after signal termination.
     scenario.child.emit("close", null, "SIGKILL");
     await expect(failure.process.closed).resolves.toEqual({
-      // biome-ignore lint/plugin/biome-rules/use-undefined: Retained process ownership must expose Node's null exit code after signal termination.
+      // biome-ignore lint/plugin/biome-configs/use-undefined: Retained process ownership must expose Node's null exit code after signal termination.
       exitCode: null,
       signal: "SIGKILL",
     });
@@ -140,7 +140,7 @@ describe("runHostProcess", () => {
   it("should not expose native error payloads when launch fails", async () => {
     const scenario = processScenario((child) => {
       child.emit("error", new Error("private-token-123"));
-      // biome-ignore lint/plugin/biome-rules/use-undefined: Node close reports a null signal after a numeric exit.
+      // biome-ignore lint/plugin/biome-configs/use-undefined: Node close reports a null signal after a numeric exit.
       child.emit("close", -1, null);
     });
     const failure = await runHostProcess(
@@ -244,7 +244,7 @@ describe("runHostProcess", () => {
     const scenario = processScenario((child) => {
       child.stdout?.emit("data", Buffer.from("discard"));
       child.stderr?.emit("data", Buffer.from("discard"));
-      // biome-ignore lint/plugin/biome-rules/use-undefined: Node close reports a null signal after a numeric exit.
+      // biome-ignore lint/plugin/biome-configs/use-undefined: Node close reports a null signal after a numeric exit.
       child.emit("close", 0, null);
     });
     const result = await runHostProcess(
@@ -263,7 +263,7 @@ describe("runHostProcess", () => {
 
   it("should reject a finite process closed by signal instead of returning a false exit status", async () => {
     const scenario = processScenario((child) =>
-      // biome-ignore lint/plugin/biome-rules/use-undefined: Node close reports a null exit code after signal termination.
+      // biome-ignore lint/plugin/biome-configs/use-undefined: Node close reports a null exit code after signal termination.
       child.emit("close", null, "SIGTERM"),
     );
     await expect(
@@ -311,7 +311,7 @@ describe("runHostProcess", () => {
       signal(child, signal) {
         scenario.signals.push(signal);
         if (signal === "SIGKILL") {
-          // biome-ignore lint/plugin/biome-rules/use-undefined: Node close reports a null exit code after signal termination.
+          // biome-ignore lint/plugin/biome-configs/use-undefined: Node close reports a null exit code after signal termination.
           child.emit("close", null, signal);
         }
       },
@@ -324,7 +324,7 @@ describe("runHostProcess", () => {
     );
     await managed.terminate();
     expect(scenario.signals).toEqual(["SIGTERM", "SIGKILL"]);
-    // biome-ignore lint/plugin/biome-rules/use-undefined: Node close reports a null exit code after signal termination.
+    // biome-ignore lint/plugin/biome-configs/use-undefined: Node close reports a null exit code after signal termination.
     expect(await managed.closed).toEqual({ exitCode: null, signal: "SIGKILL" });
     await managed.terminate();
     expect(scenario.signals).toHaveLength(2);
@@ -383,9 +383,9 @@ describe("runHostProcess", () => {
     expect(error).toBeInstanceOf(HostProcessError);
     expect(String(error)).not.toContain("secret signal failure");
     await expect(managed.terminate()).rejects.toBeInstanceOf(HostProcessError);
-    // biome-ignore lint/plugin/biome-rules/use-undefined: Node close reports a null exit code after signal termination.
+    // biome-ignore lint/plugin/biome-configs/use-undefined: Node close reports a null exit code after signal termination.
     scenario.child.emit("close", null, "SIGTERM");
-    // biome-ignore lint/plugin/biome-rules/use-undefined: Retained process ownership must expose Node's null exit code after signal termination.
+    // biome-ignore lint/plugin/biome-configs/use-undefined: Retained process ownership must expose Node's null exit code after signal termination.
     expect(await managed.closed).toEqual({ exitCode: null, signal: "SIGTERM" });
     await expect(managed.terminate()).resolves.toBeUndefined();
   });
@@ -394,7 +394,7 @@ describe("runHostProcess", () => {
     const effects: ProcessEffects = {
       ...scenario.effects,
       signal(child, signal) {
-        // biome-ignore lint/plugin/biome-rules/use-undefined: Node close reports a null exit code after signal termination.
+        // biome-ignore lint/plugin/biome-configs/use-undefined: Node close reports a null exit code after signal termination.
         child.emit("close", null, signal);
         throw new Error("signal threw after close");
       },
@@ -406,7 +406,7 @@ describe("runHostProcess", () => {
       effects,
     );
     await expect(managed.terminate()).resolves.toBeUndefined();
-    // biome-ignore lint/plugin/biome-rules/use-undefined: Node close reports a null exit code after signal termination.
+    // biome-ignore lint/plugin/biome-configs/use-undefined: Node close reports a null exit code after signal termination.
     expect(await managed.closed).toEqual({ exitCode: null, signal: "SIGTERM" });
   });
 
@@ -464,7 +464,7 @@ describe("nativeFailure", () => {
 });
 describe("defaultProcessEffects.signal", () => {
   it.each([
-    // biome-ignore lint/plugin/biome-rules/use-undefined: Node ChildProcess.signalCode is null before the child receives a signal.
+    // biome-ignore lint/plugin/biome-configs/use-undefined: Node ChildProcess.signalCode is null before the child receives a signal.
     ["SIGTERM", null],
     ["SIGKILL", "SIGTERM"],
   ] as const)(

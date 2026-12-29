@@ -17,7 +17,7 @@ describe("publishFailure", () => {
   it.each([
     new Error("PRIVATE_TOKEN"),
     "PRIVATE_TOKEN",
-    // biome-ignore lint/plugin/biome-rules/use-undefined: Pi/native exceptions are external unknown values; null must exercise the object guard.
+    // biome-ignore lint/plugin/biome-configs/use-undefined: Pi/native exceptions are external unknown values; null must exercise the object guard.
     null,
     { safeMessage: 7 },
   ])("should conceal arbitrary diagnostics when failure is %j", (failure) => {
