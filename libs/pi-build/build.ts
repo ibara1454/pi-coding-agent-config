@@ -13,6 +13,8 @@ interface AppManifest {
   readonly pi?: { readonly extensions?: unknown };
 }
 
+const installedPackage = /(?:^|[\\/])node_modules[\\/]/u;
+const repositoryLink = /\]\((?!https?:)([^)\s#]+\.(?:md|toml)(?:#[^)]*)?)\)/gu;
 const packageName = /^(?:@[\w.-]+\/)?[\w.-]+$/u;
 
 /**
@@ -40,6 +42,43 @@ function externalPackages(dependencies: unknown = {}): string[] {
     }
   }
   return Object.keys(dependencies);
+}
+
+/**
+ * Bundle private workspace code and reject installed packages embedded by Bun.
+ * @param app Source workspace directory.
+ * @param manifest App declarations for external runtime and host packages.
+ * @returns The single extension module, ready to write.
+ * @throws On build failure, undeclared bundled dependencies or unexpected outputs.
+ * @example await bundleExtension("/project/apps/example", manifest) builds src/index.ts.
+ */
+async function bundleExtension(app: string, manifest: AppManifest) {
+  const { name, dependencies, peerDependencies } = manifest;
+  const { outputs, metafile } = await build({
+    metafile: true,
+    entrypoints: [join(app, "src/index.ts")],
+    target: "node",
+    external: [
+      ...externalPackages(dependencies),
+      ...externalPackages(peerDependencies),
+    ],
+  });
+  if (!metafile) {
+    throw new Error("Missing Bun build metadata");
+  }
+  const bundled = Object.keys(metafile.inputs).find((path) =>
+    installedPackage.test(path),
+  );
+  if (bundled) {
+    throw new Error(
+      `Bundled third-party file ${bundled}. Declare its package in ${name} dependencies or peerDependencies.`,
+    );
+  }
+  const [bundle] = outputs;
+  if (!bundle || outputs.length !== 1) {
+    throw new Error("Expected a single extension bundle");
+  }
+  return bundle;
 }
 
 /**
@@ -71,18 +110,7 @@ export async function buildPackage(app: string): Promise<void> {
   // Pi 1.5.2 needs .ts for host aliases and reloads. Preserve the depth of
   // src/configuration/*.ts so ../../assets URLs still resolve.
   const extension = `./extensions/${basename(app)}/index.ts`;
-  const { outputs } = await build({
-    entrypoints: [join(app, "src/index.ts")],
-    target: "node",
-    external: [
-      ...externalPackages(dependencies),
-      ...externalPackages(peerDependencies),
-    ],
-  });
-  const [bundle] = outputs;
-  if (!bundle || outputs.length !== 1) {
-    throw new Error("Expected a single extension bundle");
-  }
+  const bundle = await bundleExtension(app, manifest);
   const dist = join(app, "dist");
   await rm(dist, { recursive: true, force: true });
   await mkdir(dirname(join(dist, extension)), { recursive: true });
@@ -91,8 +119,18 @@ export async function buildPackage(app: string): Promise<void> {
   if (files.includes("assets")) {
     await cp(join(app, "assets"), join(dist, "assets"), { recursive: true });
   }
+  const directory = `apps/${basename(app)}`;
   if (files.includes("README.md")) {
-    await copyFile(join(app, "README.md"), join(dist, "README.md"));
+    const readme = await fs.readFile(join(app, "README.md"), "utf8");
+    const source = new URL(homepage);
+    source.pathname += `/blob/main/${directory}/`;
+    await write(
+      join(dist, "README.md"),
+      readme.replace(
+        repositoryLink,
+        (_, link: string) => `](${new URL(link, source)})`,
+      ),
+    );
   }
   await copyFile(
     join(app, files.includes("LICENSE") ? "LICENSE" : "../../LICENSE"),
@@ -105,7 +143,8 @@ export async function buildPackage(app: string): Promise<void> {
     license,
     homepage,
     bugs,
-    repository: { ...repository, directory: `apps/${basename(app)}` },
+    repository: { ...repository, directory },
+    files: [extension, "assets"],
     keywords: ["pi-package"],
     dependencies,
     peerDependencies,

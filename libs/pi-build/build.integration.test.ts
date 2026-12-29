@@ -5,6 +5,57 @@ import { join } from "node:path";
 import { buildPackage } from "./build.ts";
 
 describe("buildPackage", () => {
+  it.each([
+    ["dependencies", "@vendor/sdk"],
+    ["peerDependencies", "host"],
+  ])(
+    "should reject a linked library import missing from app %s",
+    async (field, dependency) => {
+      const root = await mkdtemp(join(tmpdir(), "pi-build-"));
+      try {
+        const app = join(root, "apps/example");
+        const library = join(root, "libs/shared");
+        await mkdir(join(app, "node_modules"), { recursive: true });
+        await symlink(library, join(app, "node_modules/shared"), "junction");
+        await Bun.write(
+          join(library, "package.json"),
+          JSON.stringify({
+            name: "shared",
+            private: true,
+            [field]: { [dependency]: "1.0.0" },
+          }),
+        );
+        await Bun.write(
+          join(library, "index.ts"),
+          `export { default } from "${dependency}";`,
+        );
+        await Bun.write(
+          join(library, "node_modules", dependency, "index.js"),
+          "export default 1;",
+        );
+        await Bun.write(
+          join(app, "package.json"),
+          JSON.stringify({
+            name: "example",
+            version: "1.0.0",
+            type: "module",
+            devDependencies: { shared: "workspace:*" },
+            pi: { extensions: ["./src/index.ts"] },
+          }),
+        );
+        await Bun.write(
+          join(app, "src/index.ts"),
+          'export { default } from "shared";',
+        );
+        await expect(buildPackage(app)).rejects.toThrow(
+          "Declare its package in example dependencies or peerDependencies",
+        );
+      } finally {
+        await rm(root, { recursive: true, force: true });
+      }
+    },
+  );
+
   it("should bundle a linked private library and preserve runtime and peer imports", async () => {
     const root = await mkdtemp(join(tmpdir(), "pi-build-"));
     try {
@@ -13,11 +64,24 @@ describe("buildPackage", () => {
       await mkdir(join(app, "node_modules"), { recursive: true });
       await Bun.write(
         join(library, "index.ts"),
-        'export const value = "embedded";',
+        `import { run } from "@vendor/sdk/raw";
+        import { api } from "host";
+        export const value = () => run(api, "embedded");`,
+      );
+      await Bun.write(
+        join(library, "node_modules/@vendor/sdk/raw.js"),
+        "export const run = () => 1;",
+      );
+      await Bun.write(
+        join(library, "node_modules/host/index.js"),
+        "export const api = 1;",
       );
       await symlink(library, join(app, "node_modules/shared"), "junction");
       await Bun.write(join(root, "LICENSE"), "root license");
-      await Bun.write(join(app, "README.md"), "usage");
+      await Bun.write(
+        join(app, "README.md"),
+        "[setup](../../README.md#copy) [guide](adr/guide.md#recovery) [asset](assets/settings.json)",
+      );
       await Bun.write(join(app, "assets/settings.json"), "{}");
       await Bun.write(join(app, "dist/stale.ts"), "stale");
       const manifest = {
@@ -34,12 +98,7 @@ describe("buildPackage", () => {
       await Bun.write(join(app, "package.json"), JSON.stringify(manifest));
       await Bun.write(
         join(app, "src/index.ts"),
-        `
-      import { run } from "@vendor/sdk/raw";
-      import { api } from "host";
-      import { value } from "shared";
-      export default () => run(api, value);
-    `,
+        'export { value as default } from "shared";',
       );
 
       await buildPackage(app);
@@ -51,6 +110,7 @@ describe("buildPackage", () => {
         version: manifest.version,
         type: "module",
         license: "MIT",
+        files: ["./extensions/example/index.ts", "assets"],
         dependencies: manifest.dependencies,
         peerDependencies: manifest.peerDependencies,
         pi: { extensions: ["./extensions/example/index.ts"] },
@@ -60,7 +120,9 @@ describe("buildPackage", () => {
       expect(published).not.toHaveProperty("devDependencies");
       expect(await Bun.file(join(dist, "stale.ts")).exists()).toBeFalse();
       expect(await Bun.file(join(dist, "LICENSE")).text()).toBe("root license");
-      expect(await Bun.file(join(dist, "README.md")).text()).toBe("usage");
+      expect(await Bun.file(join(dist, "README.md")).text()).toBe(
+        "[setup](https://github.com/ibara1454/pi-coding-agent-config/blob/main/README.md#copy) [guide](https://github.com/ibara1454/pi-coding-agent-config/blob/main/apps/example/adr/guide.md#recovery) [asset](assets/settings.json)",
+      );
       expect(await Bun.file(join(dist, "assets/settings.json")).text()).toBe(
         "{}",
       );

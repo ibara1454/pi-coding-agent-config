@@ -18,11 +18,14 @@
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "^1.5.0",
-    "@earendil-works/pi-tui": "^1.5.0"
+    "@earendil-works/pi-tui": "^1.5.0",
+    "typebox": "*"
+  },
+  "devDependencies": {
+    "typebox": "1.4.7"
   },
   "dependencies": {
     "minimatch": "11.0.1",
-    "typebox": "1.4.7",
     "vscode-jsonrpc": "10.0.0",
     "vscode-languageserver-protocol": "3.18.5",
     "yaml": "^2.9.1"

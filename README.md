@@ -121,21 +121,25 @@ symlink nor a `node_modules` symlink inside `config/pi/`.
 Use this option to keep an existing Pi configuration independent of this
 repository.
 
+For apps with `workspace:*` development dependencies, install workspace
+dependencies and run `bun run build` in the app directory. In step 1, copy the
+**contents** of `dist/` in place of the source files. Loading apps directly
+from the repository needs no build.
+
 1. Copy each desired **complete package directory** from `apps/` into your Pi
    configuration's `extensions/` directory. For example, copy `apps/omp-status-line/` to
    `~/.pi/agent/extensions/omp-status-line/`. If `PI_CODING_AGENT_DIR` is already set, use
    its `extensions/` directory instead. Include `package.json`, the entrypoint,
    supporting source files, and assets; omit generated `node_modules/` directories.
    For OpenShell, include its `bunfig.toml` and follow the linked prerequisites.
-   If the package declares `workspace:*` development dependencies, run
-   `bun run build` in its app directory after installing workspace dependencies.
-   Copy the **contents** of its `dist/` directory into the destination in place
-   of the source files. Loading apps directly from this repository needs no build.
 2. Open each copied package directory and install its runtime dependencies there:
 
    ```sh
-   bun install --production
+   bun install --production --omit=peer
    ```
+
+   Pi provides the peer dependencies. Installing local copies can create separate
+   instances of host modules.
 
 3. Restart Pi or run `/reload`. Pi automatically discovers these package
    directories; do not copy this repository's settings or its `../../apps` entry
@@ -179,8 +183,9 @@ one app directory for that package. Each `apps/<app>/dist/` is a standalone
 npm package. Run `bun pm pack` inside it to inspect a tarball locally.
 Source installations need no build.
 
-Declare external runtime packages in `dependencies` and Pi host packages in
-`peerDependencies`. Declare private libraries in `devDependencies` with
+Declare external runtime packages in the app's `dependencies` and Pi host
+packages in its `peerDependencies`, including imports made by bundled libraries.
+Declare private libraries in `devDependencies` with
 `workspace:*` so the build bundles their imported code.
 
 ## Validation

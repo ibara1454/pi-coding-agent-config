@@ -19,7 +19,7 @@ For a one-off run after installing workspace dependencies:
 pi -e "$(realpath apps/omp-lsp/src/index.ts)"
 ```
 
-To use the package independently, copy the complete `apps/omp-lsp/` directory into your Pi configuration's `extensions/` directory, omitting generated `node_modules/`. Run `bun install --production` inside the copied package, then restart Pi or run `/reload`. Keep its `src/` directory (including the `src/index.ts` entrypoint), `assets/defaults.json`, package metadata, and `LICENSE`; copying only `src/index.ts` is insufficient.
+To use the package independently, copy the complete `apps/omp-lsp/` directory into your Pi configuration's `extensions/` directory, omitting generated `node_modules/`. Run `bun install --production --omit=peer` inside the copied package, then restart Pi or run `/reload`. Keep its `src/` directory (including the `src/index.ts` entrypoint), `assets/defaults.json`, package metadata, and `LICENSE`; copying only `src/index.ts` is insufficient.
 
 ### Supported languages and servers to install
 

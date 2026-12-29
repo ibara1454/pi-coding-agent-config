@@ -13,18 +13,9 @@
     "tsconfig.base.json"
   ],
   "tasks": {
-    "build-inputs": {
-      "dependsOn": ["^build-inputs"]
-    },
     "build": {
-      "dependsOn": ["^build-inputs"],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/libs/pi-build/build.ts",
-        "$TURBO_ROOT$/package.json",
-        "$TURBO_ROOT$/LICENSE"
-      ],
-      "outputs": ["dist/**"]
+      // Cache restoration overlays dist and can retain deleted package files.
+      "cache": false
     },
     "//#fallow": {
       // The same files can pass or fail against different Git history.
