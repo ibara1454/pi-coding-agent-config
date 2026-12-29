@@ -1,9 +1,9 @@
 import { describe, expect, test as it } from "bun:test";
+import { fromBinary, toBinary } from "@bufbuild/protobuf";
 import {
   ProviderCredentialRefreshStrategy,
   ProviderProfileSchema,
-} from "@ai-openshell/sdk/raw";
-import { fromBinary, toBinary } from "@bufbuild/protobuf";
+} from "@nvidia/openshell-sdk/raw";
 import { decodeNativeProfiles } from "./profiles.ts";
 
 const INVALID_PROFILES = [

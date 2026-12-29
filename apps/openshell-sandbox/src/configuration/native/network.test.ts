@@ -1,5 +1,5 @@
 import { describe, expect, test as it } from "bun:test";
-import { NetworkAccessPreset } from "@ai-openshell/sdk/raw";
+import { NetworkAccessPreset } from "@nvidia/openshell-sdk/raw";
 import { binary, endpoint } from "./network.ts";
 
 const HTTP_PORT = 80n;

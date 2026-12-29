@@ -1,5 +1,5 @@
-import type { SandboxPolicy } from "@ai-openshell/sdk/raw";
 import type { JsonObject, JsonValue } from "@bufbuild/protobuf";
+import type { SandboxPolicy } from "@nvidia/openshell-sdk/raw";
 import {
   invalid,
   object,
@@ -171,7 +171,7 @@ export async function decodeNativePolicy(
     // Defer SDK loading until the fail-closed model route is installed.
     const [{ fromJson }, { SandboxPolicySchema }] = await Promise.all([
       import("@bufbuild/protobuf"),
-      import("@ai-openshell/sdk/raw"),
+      import("@nvidia/openshell-sdk/raw"),
     ]);
     return fromJson(SandboxPolicySchema, converted);
   } catch (error) {

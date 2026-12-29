@@ -1,4 +1,4 @@
-import type { ProviderResponse } from "@ai-openshell/sdk/raw";
+import type { ProviderResponse } from "@nvidia/openshell-sdk/raw";
 import type { ProviderConfiguration } from "../configuration/index.ts";
 import type { ManagedGateway } from "../gateway/index.ts";
 import { type AcquisitionCapture, nativeFailure } from "../host/index.ts";
@@ -61,7 +61,7 @@ async function deleteOwnedProvider(
   const signal = AbortSignal.timeout(PROVIDER_RPC_TIMEOUT_MS);
   const options = { signal, timeoutMs: PROVIDER_RPC_TIMEOUT_MS };
   // Native dependencies must load only after fail-closed model Bash registration.
-  const { DeletionOutcome } = await import("@ai-openshell/sdk/raw");
+  const { DeletionOutcome } = await import("@nvidia/openshell-sdk/raw");
   try {
     await getOwnedProviderType(gateway, name, nativeId, signal);
     const deleted = await gateway.client.raw.deleteProvider(

@@ -1,9 +1,9 @@
 import { describe, expect, test as it } from "bun:test";
+import { create } from "@bufbuild/protobuf";
 import {
   type ProviderProfile,
   ProviderProfileSchema,
-} from "@ai-openshell/sdk/raw";
-import { create } from "@bufbuild/protobuf";
+} from "@nvidia/openshell-sdk/raw";
 import type { ProviderConfiguration } from "../configuration/index.ts";
 import { validateProvider } from "./validation.ts";
 

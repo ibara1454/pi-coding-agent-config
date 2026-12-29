@@ -1,12 +1,12 @@
 import { describe, expect, test as it } from "bun:test";
+import { create } from "@bufbuild/protobuf";
+import { Code, ConnectError } from "@connectrpc/connect";
 import {
   NetworkEnforcementMode,
   NetworkPolicyRuleSchema,
   type SandboxPolicy,
   SandboxPolicySchema,
-} from "@ai-openshell/sdk/raw";
-import { create } from "@bufbuild/protobuf";
-import { Code, ConnectError } from "@connectrpc/connect";
+} from "@nvidia/openshell-sdk/raw";
 import { runtimeFixture, unitRuntimeFixture } from "../test/index.helper.ts";
 import { createNativeSandbox, isRejectedCreate } from "./provision.ts";
 import { gateway, input, workspace } from "./test/generation.helper.ts";

@@ -1,12 +1,12 @@
 import { describe, expect, test as it, spyOn } from "bun:test";
-import { SandboxClient } from "@ai-openshell/sdk";
+import { create } from "@bufbuild/protobuf";
+import { Code, ConnectError } from "@connectrpc/connect";
+import { SandboxClient } from "@nvidia/openshell-sdk";
 import {
   SandboxPhase,
   SandboxPolicySchema,
   SandboxResponseSchema,
-} from "@ai-openshell/sdk/raw";
-import { create } from "@bufbuild/protobuf";
-import { Code, ConnectError } from "@connectrpc/connect";
+} from "@nvidia/openshell-sdk/raw";
 import { completion } from "./execution/test/index.helper.ts";
 import { createSandboxRuntime } from "./runtime.ts";
 import {

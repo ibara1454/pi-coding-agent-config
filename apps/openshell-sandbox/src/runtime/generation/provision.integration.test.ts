@@ -1,11 +1,11 @@
 import { describe, expect, test as it } from "bun:test";
 import { ok } from "node:assert/strict";
+import { create } from "@bufbuild/protobuf";
 import {
   NetworkEnforcementMode,
   type SandboxPolicy,
   SandboxPolicySchema,
-} from "@ai-openshell/sdk/raw";
-import { create } from "@bufbuild/protobuf";
+} from "@nvidia/openshell-sdk/raw";
 import type { SandboxEnvironment } from "../../configuration/index.ts";
 import { provisionProviders } from "../../providers/index.ts";
 import {

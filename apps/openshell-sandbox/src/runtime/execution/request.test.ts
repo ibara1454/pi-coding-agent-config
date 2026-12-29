@@ -1,10 +1,10 @@
 import { describe, expect, test as it, spyOn } from "bun:test";
-import { type OpenShellClient, SandboxClient } from "@ai-openshell/sdk";
+import { create } from "@bufbuild/protobuf";
+import { type OpenShellClient, SandboxClient } from "@nvidia/openshell-sdk";
 import {
   ExecSandboxRequestSchema,
   SandboxResponseSchema,
-} from "@ai-openshell/sdk/raw";
-import { create } from "@bufbuild/protobuf";
+} from "@nvidia/openshell-sdk/raw";
 import { RuntimeFailure } from "../../diagnostics/index.ts";
 import { plannedRealpath } from "../test/index.helper.ts";
 import { executeRequest } from "./request.ts";

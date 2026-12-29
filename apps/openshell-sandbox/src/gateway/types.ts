@@ -1,4 +1,4 @@
-import type { OpenShellClient } from "@ai-openshell/sdk";
+import type { OpenShellClient } from "@nvidia/openshell-sdk";
 import type { HostContext } from "../host/index.ts";
 
 /** Host facts plus gateway-owned connection effects; captured facts remain unchanged.

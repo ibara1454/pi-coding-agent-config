@@ -1,4 +1,4 @@
-import type { ProviderProfile } from "@ai-openshell/sdk/raw";
+import type { ProviderProfile } from "@nvidia/openshell-sdk/raw";
 import type { ProviderConfiguration } from "../configuration/index.ts";
 
 /** Validates selected credential declarations without reading secrets or mutating inputs.

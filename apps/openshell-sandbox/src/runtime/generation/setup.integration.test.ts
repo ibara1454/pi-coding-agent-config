@@ -1,7 +1,7 @@
 import { describe, expect, test as it } from "bun:test";
-import { type OpenShellClient, SandboxClient } from "@ai-openshell/sdk";
-import { SandboxPhase, SandboxResponseSchema } from "@ai-openshell/sdk/raw";
 import { create } from "@bufbuild/protobuf";
+import { type OpenShellClient, SandboxClient } from "@nvidia/openshell-sdk";
+import { SandboxPhase, SandboxResponseSchema } from "@nvidia/openshell-sdk/raw";
 import { executeRequest } from "../execution/index.ts";
 import { completion } from "../execution/test/index.helper.ts";
 import { unitRuntimeFixture } from "../test/index.helper.ts";
