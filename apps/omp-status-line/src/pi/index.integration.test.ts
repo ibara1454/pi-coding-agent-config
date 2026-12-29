@@ -3,11 +3,8 @@ import { describe, expect, it, mock, spyOn } from "bun:test";
 import * as fs from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
-import ompStatusLine from "./index.ts";
-import {
-  createHarness,
-  createSettingsFixture,
-} from "./pi/test/registration.helper.ts";
+import ompStatusLine from "../index.ts";
+import { createHarness, createSettingsFixture } from "./test/index.helper.ts";
 
 const AGENT_DIR_ENV = "PI_CODING_AGENT_DIR";
 const STATUS_LINE_LEADING_BORDER = "╭──";

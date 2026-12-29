@@ -2,8 +2,8 @@ import { describe, expect, it, mock, spyOn } from "bun:test";
 // biome-ignore lint/performance/noNamespaceImport: Spies intercept live filesystem imports.
 import * as fs from "node:fs/promises";
 // biome-ignore lint/performance/noNamespaceImport: Spies replace the external command boundary.
-import * as processes from "../host/process.ts";
-import type { ServerConfig } from "../runtime/types.ts";
+import * as processes from "../host/index.ts";
+import type { ServerConfig } from "../runtime/index.ts";
 import { formatWithCli, lintWithCli } from "./linters.ts";
 
 const server: ServerConfig = {

@@ -134,8 +134,8 @@ The package has no runtime dependencies. Set `PI_CODING_AGENT_DIR` to the canoni
 
 - `src/index.ts` is Pi's factory; `src/pi/registration.ts` owns registration, settings, editor chrome, and session lifecycle.
 - `src/context/` owns context usage and run metrics; `src/git/` owns Git and pull-request state.
-- `src/rendering/` contains segments, shared rendering types, presets, and theme data. Shared validation stays in `src/guards.ts`.
-- Implementation tests live beside their modules. `src/index.integration.test.ts` exercises the Pi factory with real rendering and lifecycle behavior.
+- `src/rendering/` contains segments, shared rendering types, presets, and theme data. Shared validation stays in `src/validation/index.ts`.
+- Implementation tests live beside their modules. `src/pi/index.integration.test.ts` exercises the Pi factory with real rendering and lifecycle behavior.
 
 ## Testing
 

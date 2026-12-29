@@ -6,8 +6,8 @@ import type {
   DiagnosticSeverity,
   Position,
 } from "vscode-languageserver-protocol";
-import { runCommand } from "../host/process.ts";
-import type { ServerConfig } from "../runtime/types.ts";
+import { runCommand } from "../host/index.ts";
+import type { ServerConfig } from "../runtime/index.ts";
 
 const CLI_TIMEOUT_MS = 30_000;
 const MAX_DIAGNOSTICS = 1000;

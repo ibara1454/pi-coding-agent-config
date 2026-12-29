@@ -21,10 +21,10 @@ import {
   type TextDocumentSyncOptions,
   type WorkspaceEdit,
 } from "vscode-languageserver-protocol";
-import { spawnProcess, stopProcess } from "../host/process.ts";
+import { spawnProcess, stopProcess } from "../host/index.ts";
 import type { ServerConfig } from "./types.ts";
 
-export interface DiagnosticReport {
+interface DiagnosticReport {
   items: Diagnostic[];
   freshness: "versioned" | "pull" | "unversioned";
 }

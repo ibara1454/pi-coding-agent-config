@@ -10,8 +10,8 @@ import type {
 } from "@earendil-works/pi-coding-agent";
 // biome-ignore lint/performance/noNamespaceImport: Bun spies require the live module namespace to intercept host effects.
 import * as host from "@earendil-works/pi-coding-agent";
-import type { LspParams, LspResult } from "../runtime/types.ts";
-import { LspWorkspace } from "../workspace/workspace.ts";
+import type { LspParams, LspResult } from "../runtime/index.ts";
+import { LspWorkspace } from "../workspace/index.ts";
 import { registerLsp } from "./registration.ts";
 
 type Handler = (event: unknown, context: ExtensionContext) => unknown;

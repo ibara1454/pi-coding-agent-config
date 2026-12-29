@@ -1,5 +1,5 @@
 import { describe, expect, it, mock, spyOn } from "bun:test";
-import type { WelcomeExtension, WelcomeSession } from "../discovery/data.ts";
+import type { WelcomeExtension, WelcomeSession } from "../discovery/index.ts";
 import { sanitizeInline, truncateToWidth, visibleWidth } from "./terminal.ts";
 import { pickStartupTip, WelcomeHeader } from "./welcome.ts";
 

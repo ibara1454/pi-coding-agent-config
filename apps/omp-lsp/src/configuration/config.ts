@@ -13,7 +13,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { Minimatch } from "minimatch";
 import { parseDocument } from "yaml";
-import type { LspConfig, LspSettings, ServerConfig } from "../runtime/types.ts";
+import type { LspConfig, LspSettings, ServerConfig } from "../runtime/index.ts";
 
 const LEADING_DOT = /^\./;
 

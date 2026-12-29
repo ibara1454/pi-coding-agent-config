@@ -3,14 +3,11 @@ import { afterEach, describe, expect, it, mock, spyOn } from "bun:test";
 import * as fs from "node:fs";
 import { join } from "node:path";
 // biome-ignore lint/performance/noNamespaceImport: Spies isolate the owner of command and refresh effects.
-import * as git from "../git/git-status.ts";
+import * as git from "../git/index.ts";
 // biome-ignore lint/performance/noNamespaceImport: Spies observe registration's settings/context decisions before segment rendering.
-import * as segments from "../rendering/segments.ts";
+import * as segments from "../rendering/index.ts";
 import { registerStatusLine } from "./registration.ts";
-import {
-  createHarness,
-  createSettingsFixture,
-} from "./test/registration.helper.ts";
+import { createHarness, createSettingsFixture } from "./test/index.helper.ts";
 
 const RENDER_WIDTH = 160;
 const shutdowns: Array<() => Promise<void>> = [];

@@ -8,6 +8,7 @@
     // Track its exports, presets, and rules to invalidate cached lint results.
     "libs/biome-rules/package.json",
     "libs/biome-rules/biome-manifest.json",
+    "libs/biome-rules/configs/*.jsonc",
     "libs/biome-rules/src/*.grit",
     "tsconfig.base.json"
   ],

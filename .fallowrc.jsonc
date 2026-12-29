@@ -25,22 +25,30 @@
       {
         "name": "lsp",
         "root": "apps/omp-lsp",
-        "patterns": ["src/**"]
+        "patterns": ["src/index.ts"],
+        "autoDiscover": ["src"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
       },
       {
         "name": "status-line",
         "root": "apps/omp-status-line",
-        "patterns": ["src/**"]
+        "patterns": ["src/index.ts"],
+        "autoDiscover": ["src"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
       },
       {
         "name": "welcome",
         "root": "apps/omp-welcome",
-        "patterns": ["src/**"]
+        "patterns": ["src/index.ts"],
+        "autoDiscover": ["src"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
       },
       {
         "name": "provider-overrides",
         "root": "apps/provider-base-url-overrides",
-        "patterns": ["src/**"]
+        "patterns": ["src/index.ts"],
+        "autoDiscover": ["src"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
       },
       { "name": "libs", "autoDiscover": ["libs"] },
       { "name": "test", "patterns": ["test/**"] }

@@ -10,19 +10,23 @@ import type {
   WorkspaceEdit,
 } from "vscode-languageserver-protocol";
 // biome-ignore lint/performance/noNamespaceImport: Bun spies require the live module namespace to intercept configuration-loading effects.
-import * as config from "../configuration/config.ts";
+import * as config from "../configuration/index.ts";
 import type {
   LanguageServer,
   LanguageServerPool,
-  DiagnosticReport as ServerDiagnosticReport,
-} from "../runtime/runtime.ts";
-import type { LspConfig, ServerConfig } from "../runtime/types.ts";
+  LspConfig,
+  ServerConfig,
+} from "../runtime/index.ts";
 // biome-ignore lint/performance/noNamespaceImport: Bun spies intercept the effect-owning edit transaction boundary.
 import * as edits from "./edits.ts";
 import { fileToUri } from "./edits.ts";
 // biome-ignore lint/performance/noNamespaceImport: Bun spies intercept CLI effects without replacing workspace decisions.
 import * as linters from "./linters.ts";
 import { LspWorkspace } from "./workspace.ts";
+
+type ServerDiagnosticReport = Awaited<
+  ReturnType<LanguageServer["diagnostics"]>
+>;
 
 const workspaces: LspWorkspace[] = [];
 const EAGER_STARTUP_CONCURRENCY = 3;

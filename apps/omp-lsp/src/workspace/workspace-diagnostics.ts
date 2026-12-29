@@ -1,9 +1,9 @@
 // Adapted from Oh My Pi's MIT-licensed workspace diagnostics; see LICENSE.
 import { access } from "node:fs/promises";
 import path from "node:path";
-import { resolveCommand } from "../configuration/config.ts";
-import { runCommand } from "../host/process.ts";
-import type { LspResult } from "../runtime/types.ts";
+import { resolveCommand } from "../configuration/index.ts";
+import { runCommand } from "../host/index.ts";
+import type { LspResult } from "../runtime/index.ts";
 
 interface Checker {
   language: "rust" | "typescript" | "go" | "python";

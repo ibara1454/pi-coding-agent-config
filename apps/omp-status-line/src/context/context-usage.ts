@@ -1,6 +1,6 @@
 import { Buffer } from "node:buffer";
 import type { SessionEntry } from "@earendil-works/pi-coding-agent";
-import { isObjectRecord } from "../guards.ts";
+import { isObjectRecord } from "../validation/index.ts";
 
 const TOKEN_ESTIMATE_ROUNDING_OFFSET = 3;
 const PERCENT_SCALE = 100;
