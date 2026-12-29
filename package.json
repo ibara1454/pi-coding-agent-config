@@ -26,6 +26,7 @@
     "turbo": "^2.11.11"
   },
   "scripts": {
+    "build": "turbo run build",
     "check": "turbo run lint typecheck fallow",
     "fallow": "fallow audit",
     "lint": "turbo run lint",

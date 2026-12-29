@@ -51,7 +51,7 @@ Before editing and before delivery, ask: **Which requested behavior, observed fa
 
 ## Development Commands
 
-Run commands from the repository root unless stated otherwise. There is no root build command.
+Run commands from the repository root unless stated otherwise.
 
 ```bash
 # Install every workspace dependency from the root lockfile.

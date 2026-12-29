@@ -168,6 +168,17 @@ This table highlights the Pi packages in `apps/`.
 | [`openshell-sandbox`](apps/openshell-sandbox/README.md) | OpenShell-backed model Bash; user `!`/`!!` remains host-side. | [Platform verification limits](apps/openshell-sandbox/README.md#installation-and-prerequisites) |
 | [`omp-lsp`](apps/omp-lsp/README.md) | Adds semantic navigation, refactoring, diagnostics, and optional formatting through installed language servers. | `bun test apps/omp-lsp` |
 
+## Preparing npm packages
+
+Maintainers can run `bun run build` at the repository root for all apps or in
+one app directory for that package. Each `apps/<app>/dist/` is a standalone
+npm package. Run `bun pm pack` inside it to inspect a tarball locally.
+Source installations need no build.
+
+Declare external runtime packages in `dependencies` and Pi host packages in
+`peerDependencies`. Declare private libraries in `devDependencies` with
+`workspace:*` so the build bundles their imported code.
+
 ## Validation
 
 Run all lint and type-check tasks through Turborepo:

@@ -13,6 +13,19 @@
     "tsconfig.base.json"
   ],
   "tasks": {
+    "build-inputs": {
+      "dependsOn": ["^build-inputs"]
+    },
+    "build": {
+      "dependsOn": ["^build-inputs"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/libs/pi-build/build.ts",
+        "$TURBO_ROOT$/package.json",
+        "$TURBO_ROOT$/LICENSE"
+      ],
+      "outputs": ["dist/**"]
+    },
     "//#fallow": {
       // The same files can pass or fail against different Git history.
       "cache": false

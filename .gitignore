@@ -1,4 +1,5 @@
 node_modules/
+/apps/*/dist/
 .turbo/
 coverage/
 # Local npm configuration may contain authentication tokens.
