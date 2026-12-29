@@ -5,6 +5,7 @@
   "type": "module",
   "files": [
     "biome-manifest.json",
+    "configs",
     "src/*.grit"
   ],
   "exports": {
