@@ -1,13 +1,13 @@
 import type { Server } from "node:net";
 import { createServer } from "node:net";
-import type { OpenShellClient } from "@nvidia/openshell-sdk";
+import type { OpenShellClient } from "@ai-openshell/sdk";
 import { type ManagedProcess, nativeFailure } from "../host/index.ts";
 import type { GatewayTls } from "./config.ts";
 import type { GatewayHostContext as HostContext } from "./types.ts";
 
 const GATEWAY_STARTUP_MS = 30_000;
 const HEALTH_POLL_MS = 100;
-const GATEWAY_VERSION = /^v?0\.1\.8$/;
+const GATEWAY_VERSION = /^v?0\.1\.10$/u;
 
 interface GatewayPortListener {
   readonly once: (event: "error", listener: (error: Error) => void) => void;
@@ -64,7 +64,7 @@ export async function connectGateway(
   // Required dynamic import keeps missing SDK failures behind the fail-closed model route.
   const connect =
     host.gatewayEffects?.connect ??
-    (await import("@nvidia/openshell-sdk")).OpenShellClient.connect;
+    (await import("@ai-openshell/sdk")).OpenShellClient.connect;
   const client = await connect({ gateway: endpoint, ...tls });
   const deadline = performance.now() + GATEWAY_STARTUP_MS;
   const lifetime = new AbortController();

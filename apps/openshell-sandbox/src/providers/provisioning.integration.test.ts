@@ -1,9 +1,9 @@
 import { describe, expect, test as it, spyOn } from "bun:test";
-import { create, toBinary } from "@bufbuild/protobuf";
 import {
   CreateProviderRequestSchema,
   ProviderProfileResponseSchema,
-} from "@nvidia/openshell-sdk/raw";
+} from "@ai-openshell/sdk/raw";
+import { create, toBinary } from "@bufbuild/protobuf";
 import type { OwnedResource } from "../host/index.ts";
 import { provisionProviders } from "./provisioning.ts";
 import {

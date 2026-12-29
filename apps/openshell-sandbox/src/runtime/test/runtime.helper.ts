@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
+import { ProviderProfileResponseSchema } from "@ai-openshell/sdk/raw";
 import { create } from "@bufbuild/protobuf";
-import { ProviderProfileResponseSchema } from "@nvidia/openshell-sdk/raw";
 import type { SandboxEnvironment } from "../../configuration/index.ts";
 import type { SafeFailure } from "../../diagnostics/index.ts";
 import type { GatewayHostContext } from "../../gateway/index.ts";
@@ -163,6 +163,8 @@ function testEnvironment(): SandboxEnvironment {
         version: 1,
         networkPolicies: {},
         networkMiddlewares: {},
+        providerCredentialRules: {},
+        endpointSettings: [],
       },
     },
   };

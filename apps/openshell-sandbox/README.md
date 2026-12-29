@@ -1,12 +1,12 @@
 # OpenShell model-Bash sandbox
 
-Start with [installation](#installation-and-prerequisites), then [configure a project and check Bash](#configuration). If OpenShell 0.1.8 is already installed and Docker host networking is enabled, skip those installation steps.
+Start with [installation](#installation-and-prerequisites), then [configure a project and check Bash](#configuration). If OpenShell 0.1.10 is already installed and Docker host networking is enabled, skip those installation steps.
 
 This Pi package provides an extension that sandboxes **model-requested Bash only**. User Bash (`!` and `!!`), Pi, file tools, model traffic, and other extensions' host processes remain host-side. This is **not whole-agent isolation**. If setup, execution, or cleanup cannot be completed safely, model Bash stays blocked; it never falls back to the host.
 
 ## About OpenShell
 
-[OpenShell](https://github.com/NVIDIA/OpenShell) runs commands in isolated environments called sandboxes. The [official architecture guide](https://docs.nvidia.com/openshell/latest/about/architecture) describes the agent running inside the sandbox.
+[OpenShell](https://github.com/ai-openshell/openshell) runs commands in isolated environments called sandboxes. The [official architecture guide](https://docs.nvidia.com/openshell/latest/about/architecture) describes the agent running inside the sandbox.
 
 **This extension intentionally keeps Pi on the host**, so its session history remains there when sandbox containers are recreated. If you want to run the agent itself inside a container, use OpenShell directly instead of this extension.
 
@@ -36,13 +36,15 @@ Use **Docker Engine 28.0+** or **Docker Desktop 4.34+**:
 - **WSL2:** [Docker Desktop for Windows](https://docs.docker.com/desktop/setup/install/windows-install/), with the [WSL2 backend and distribution integration](https://docs.docker.com/desktop/features/wsl/) enabled.
 - **Apple Silicon macOS:** [Docker Desktop for Mac](https://docs.docker.com/desktop/setup/install/mac-install/).
 
+If your Docker host restricts registries, allow [OpenShell’s supervisor and runtime images on Quay](https://github.com/ai-openshell/openshell/blob/v0.1.10/docs/upgrade/registry-move.mdx) and the workload image registry (`nvcr.io` by default).
+
 Start Docker. Its local Unix socket must be accessible to the user launching Pi, and Docker must be able to share the selected project directory. The extension does not install or restart services or arrange file sharing.
 
-**Why host networking is required:** this integration uses OpenShell 0.1.8's default `host` network mode for the trusted supervisor so it can reach the private gateway at `127.0.0.1`. The workload still uses `none`. Native OpenShell also supports an optional supervisor bridge mode, but **this extension does not select it**. See the [pinned Docker-driver contract](https://github.com/NVIDIA/OpenShell/blob/v0.1.8/crates/openshell-driver-docker/README.md#gateway-session-and-tls).
+**Why host networking is required:** this integration uses OpenShell 0.1.10's default `host` network mode for the trusted supervisor so it can reach the private gateway at `127.0.0.1`. The workload still uses `none`. Native OpenShell also supports an optional supervisor bridge mode, but **this extension does not select it**. See the [pinned Docker-driver contract](https://github.com/ai-openshell/openshell/blob/v0.1.10/crates/openshell-driver-docker/README.md#gateway-session-and-tls).
 
 **Docker Desktop only:** if not already enabled, open **Settings → Resources → Network → Enable host networking** and follow the apply/restart prompt. Selecting host mode for a container does **not** enable this separate Desktop setting. Enhanced Container Isolation is incompatible with this setup; a Docker restart can interrupt other containers. See [Docker's instructions](https://docs.docker.com/engine/network/drivers/host/#docker-desktop).
 
-### 2. Install and check native OpenShell 0.1.8
+### 2. Install and check native OpenShell 0.1.10
 
 Use the **native CLI and gateway**, matching the package's pinned SDK:
 
@@ -50,16 +52,16 @@ Use the **native CLI and gateway**, matching the package's pinned SDK:
 - **Apple Silicon macOS:** Intel macOS is unsupported by this release. **Extension behavior on macOS remains unverified.**
 - **Both:** `curl` and a SHA-256 utility (`sha256sum` or `shasum`).
 
-**Upgrading from 0.0.x?** Stop here and follow the [backup, cleanup, and uninstall guide](https://github.com/NVIDIA/OpenShell/blob/v0.1.8/docs/upgrade/0-1-0.mdx) first. Do not reuse old sandbox state or mix native/SDK versions.
+**Upgrading from 0.0.x?** Stop here and follow the [backup, cleanup, and uninstall guide](https://github.com/ai-openshell/openshell/blob/v0.1.10/docs/upgrade/0-1-0.mdx) first. Do not reuse old sandbox state or mix native/SDK versions.
 
 Run as your normal user; the installer requests package-manager privileges when needed. Both the script and release are pinned:
 
 ```sh
-installer="$(curl -fsSL https://raw.githubusercontent.com/NVIDIA/OpenShell/v0.1.8/install.sh)" &&
-  OPENSHELL_VERSION=v0.1.8 sh -c "$installer"
+installer="$(curl -fsSL https://raw.githubusercontent.com/ai-openshell/openshell/v0.1.10/install.sh)" &&
+  OPENSHELL_VERSION=v0.1.10 sh -c "$installer"
 ```
 
-The [native installer](https://docs.nvidia.com/openshell/v0.1.8/about/installation) installs `openshell` and `openshell-gateway`, verifies downloaded Linux packages against release checksums, and starts/registers a default gateway through systemd or Homebrew. The extension creates its own private gateway instead of using that default.
+The [native installer](https://github.com/ai-openshell/openshell/blob/v0.1.10/docs/about/installation.mdx) installs `openshell` and `openshell-gateway`, verifies downloaded Linux packages against release checksums, and starts/registers a default gateway through systemd or Homebrew. The extension creates its own private gateway instead of using that default.
 
 In the same shell environment that will launch Pi, run:
 
@@ -70,27 +72,13 @@ openshell-gateway --version
 openshell status
 ```
 
-Both binaries must be on `PATH`, both versions must be `0.1.8`, and `openshell status` should reach the installer's default gateway. This checks the native installation, **not** the extension's project permissions. The PyPI package provides only the Python SDK, not these native binaries.
+Both binaries must be on `PATH`, both versions must be `0.1.10`, and `openshell status` should reach the installer's default gateway. This checks the native installation, **not** the extension's project permissions. The PyPI package provides only the Python SDK, not these native binaries.
 
-### 3. Authenticate the SDK download
+### 3. Load the package in Pi
 
-Bun downloads `@nvidia/openshell-sdk` from GitHub Packages using `NVIDIA_NPM_TOKEN`, as configured in [`bunfig.toml`](bunfig.toml). This is **package-install authentication**, not a credential for model Bash or Pi's model provider.
+Bun installs [`@ai-openshell/sdk@0.1.10`](https://www.npmjs.com/package/@ai-openshell/sdk/v/0.1.10) from the public npm registry without a token.
 
-1. In GitHub, open **Settings → Developer settings → Personal access tokens → Tokens (classic)** and generate a token with **`read:packages`**. Fine-grained tokens are not supported. See [GitHub's token guide](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-personal-access-token-classic).
-2. Ensure your account can access `@nvidia/openshell-sdk`; authorize the token for SSO if required by its organization. See [GitHub Packages authentication](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry#authenticating-to-github-packages).
-3. Supply the token privately in the shell where you will install dependencies. For an interactive **Bash** shell, this prompt hides the value and keeps it out of the command itself:
-
-   ```bash
-   read -r -s -p 'GitHub Packages token: ' NVIDIA_NPM_TOKEN
-   printf '\n'
-   export NVIDIA_NPM_TOKEN
-   ```
-
-The export lasts for this shell and its children. Use your own secret tooling for persistence; do not put token values in settings, policy files, or committed shell configuration.
-
-### 4. Load the package in Pi
-
-Follow the root README's [repository setup](../../README.md#use-the-entire-repository) or [copy-package setup](../../README.md#copy-packages-into-your-own-pi-configuration), installing dependencies in the shell from step 3. Those instructions also select the Pi configuration directory.
+Follow the root README's [repository setup](../../README.md#use-the-entire-repository) or [copy-package setup](../../README.md#copy-packages-into-your-own-pi-configuration). Those instructions also select the Pi configuration directory.
 
 **Before normal model use, configure project access below.** Loading the extension does not grant access to your project.
 
@@ -168,9 +156,9 @@ Two Pi instances have separate runtime resources but may edit the same live file
 
 ## Optional: access private repositories and package registries
 
-Configure credentials here for Git and package-manager commands **inside the container**. Skip this section for operations that need no credentials. The installation token `NVIDIA_NPM_TOKEN` is not forwarded automatically.
+Configure credentials here for Git and package-manager commands **inside the container**. Skip this section for operations that need no credentials.
 
-A **provider profile** declares credential keys, destination bindings, and optional network grants. A **provider instance** stores concrete credentials and configuration for that profile. This extension creates provider instances from selected host credentials and attaches them to the sandbox. OpenShell 0.1.8 has **no built-in profiles**; importing a profile alone does not attach it or grant permissions.
+A **provider profile** declares credential keys, destination bindings, and optional network grants. A **provider instance** stores concrete credentials and configuration for that profile. This extension creates provider instances from selected host credentials and attaches them to the sandbox. OpenShell 0.1.10 has **no built-in profiles**; importing a profile alone does not attach it or grant permissions.
 
 Policy and attached-profile network grants add together; a restrictive profile does not revoke policy grants.
 
@@ -178,7 +166,7 @@ Policy and attached-profile network grants add together; a restrictive profile d
 
 Use this setup to let `git fetch` and other Git commands that contact a remote GitHub repository—such as `git clone`, `git pull`, or `git push`—authenticate **from inside the OpenShell workload container**. It is not needed for local-only commands such as `git status` or `git diff`. Each remote operation must still be allowed by OpenShell's policy/profile grants and the GitHub account/token permissions.
 
-1. Select an image containing Git, `base64`, and `tr` (used by the check below). Review the [pinned GitHub profile](https://github.com/NVIDIA/OpenShell/blob/v0.1.8/providers/github.yaml), adapt its binary paths and grants to that image, and save it as **`.pi/github-profile.yaml`** beside the project settings.
+1. Select an image containing Git, `base64`, and `tr` (used by the check below). Review the [pinned GitHub profile](https://github.com/ai-openshell/openshell/blob/v0.1.10/providers/github.yaml), adapt its binary paths and grants to that image, and save it as **`.pi/github-profile.yaml`** beside the project settings.
 2. Extend `.pi/settings.json` as below. Keep any custom `image` and any other needed provider/profile entries; arrays replace rather than merge.
 
    ```json
@@ -239,9 +227,9 @@ If Git rejects mounted ownership, review the ownership mismatch and configure `s
 
 See [lifecycle and cleanup guarantees](adr/0002-openshell-runtime-and-lifecycle.md#lifetimes-and-cancellation) before operator recovery. Caller timeouts and SDK stream aborts do not prove backend termination; cleanup tracks only the owned gateway's direct child, not all descendants.
 
-### Empty HTTP response bodies (OpenShell 0.1.8)
+### Empty HTTP response bodies (OpenShell 0.1.10)
 
-Source review of the [ordinary HTTP relay](https://github.com/NVIDIA/OpenShell/blob/v0.1.8/crates/openshell-supervisor-network/src/l7/rest/http_response.rs#L197-L236) shows that it still treats non-SSE HTTP/1.1 responses as empty when `Content-Length`, `Transfer-Encoding`, and an explicit `Connection: close` response header are all absent. HTTP/1.0 now relays until EOF by default unless `Connection: keep-alive` is present. If you control the server, send a correct content length or an explicit response-close header. Native 0.1.8 behavior for this case has not been verified.
+Source review of the [ordinary HTTP relay](https://github.com/ai-openshell/openshell/blob/v0.1.10/crates/openshell-supervisor-network/src/l7/rest/http_response.rs#L242-L278) shows that it still treats non-SSE HTTP/1.1 responses as empty when `Content-Length`, `Transfer-Encoding`, and an explicit `Connection: close` response header are all absent. HTTP/1.0 now relays until EOF by default unless `Connection: keep-alive` is present. If you control the server, send a correct content length or an explicit response-close header. Native 0.1.10 behavior for this case has not been verified.
 
 ## Contributing
 

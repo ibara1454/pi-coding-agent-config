@@ -1,5 +1,5 @@
+import type { SandboxPolicy } from "@ai-openshell/sdk/raw";
 import type { JsonObject, JsonValue } from "@bufbuild/protobuf";
-import type { SandboxPolicy } from "@nvidia/openshell-sdk/raw";
 import {
   invalid,
   object,
@@ -156,7 +156,7 @@ function policy(value: unknown, field: string): JsonObject {
   return result;
 }
 
-/** Convert a captured native v0.1.8 policy to a complete SDK message without retaining YAML.
+/** Convert a captured native v0.1.10 policy to a complete SDK message without retaining YAML.
  * Runtime SDK imports occur only on invocation, after fail-closed route registration and mode validation.
  * @throws Safe source-path diagnostics for unknown, malformed, or unrepresentable native fields.
  * @example decodeNativePolicy("version: 1", "/policy.yaml") grants no implicit project access.
@@ -171,7 +171,7 @@ export async function decodeNativePolicy(
     // Defer SDK loading until the fail-closed model route is installed.
     const [{ fromJson }, { SandboxPolicySchema }] = await Promise.all([
       import("@bufbuild/protobuf"),
-      import("@nvidia/openshell-sdk/raw"),
+      import("@ai-openshell/sdk/raw"),
     ]);
     return fromJson(SandboxPolicySchema, converted);
   } catch (error) {

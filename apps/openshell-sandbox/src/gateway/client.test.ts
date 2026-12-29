@@ -1,7 +1,7 @@
 import { describe, expect, test as it } from "bun:test";
 import { EventEmitter } from "node:events";
 import { Server } from "node:net";
-import type { OpenShellClient } from "@nvidia/openshell-sdk";
+import type { OpenShellClient } from "@ai-openshell/sdk";
 import type { ManagedProcess, ProcessClose } from "../host/index.ts";
 import { unitRuntimeFixture as runtimeFixture } from "../runtime/test/index.helper.ts";
 import { connectGateway, reserveGatewayPort } from "./client.ts";
@@ -85,7 +85,7 @@ describe("connectGateway", () => {
         const original = client.raw.health;
         client.raw.health = async (...args) => ({
           ...(await original(...args)),
-          version: "0.1.0",
+          version: "0.1.8",
         });
       },
     ],

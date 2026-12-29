@@ -86,8 +86,15 @@ describe("startPrivateGateway", () => {
       fixture.clock.restore();
     }
   });
-  it.each(["0.1.0", "0.1.7", "0.1.8-dev", "0.1.8.1"])(
-    "should refuse native release %s before creating a private namespace",
+  it.each([
+    "0.1.0",
+    "0.1.8",
+    "0.1.9",
+    "0.1.10-dev",
+    "0.1.10.1",
+    "0.1.10 secret-native-payload",
+  ])(
+    "should refuse startup before creating a private namespace when the native release is %s",
     async (version) => {
       const fixture = runtimeFixture();
       try {
@@ -102,9 +109,7 @@ describe("startPrivateGateway", () => {
               options: SpawnOptions,
             ) =>
               args[0] === "--version"
-                ? nativeResponseChild(
-                    `openshell-gateway ${version} secret-native-payload`,
-                  )
+                ? nativeResponseChild(`openshell-gateway ${version}`)
                 : original(executable, args, options)) as typeof spawn,
           },
         };
