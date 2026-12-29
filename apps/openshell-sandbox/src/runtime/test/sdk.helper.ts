@@ -3,11 +3,8 @@ import {
   type OpenShellClient,
   type SandboxClient,
   SdkError,
-} from "@nvidia/openshell-sdk";
-import {
-  DeletionOutcome,
-  type ProviderProfile,
-} from "@nvidia/openshell-sdk/raw";
+} from "@ai-openshell/sdk";
+import { DeletionOutcome, type ProviderProfile } from "@ai-openshell/sdk/raw";
 import type { RuntimeNativeState } from "./process.helper.ts";
 
 const MODEL_COMMAND_ARGUMENT_COUNT = 3;

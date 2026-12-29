@@ -74,25 +74,11 @@ openshell status
 
 Both binaries must be on `PATH`, both versions must be `0.1.10`, and `openshell status` should reach the installer's default gateway. This checks the native installation, **not** the extension's project permissions. The PyPI package provides only the Python SDK, not these native binaries.
 
-### 3. Authenticate the SDK download
+### 3. Load the package in Pi
 
-Bun downloads `@nvidia/openshell-sdk` from GitHub Packages using `NVIDIA_NPM_TOKEN`, as configured in [`bunfig.toml`](bunfig.toml). This is **package-install authentication**, not a credential for model Bash or Pi's model provider.
+Bun installs [`@ai-openshell/sdk@0.1.10`](https://www.npmjs.com/package/@ai-openshell/sdk/v/0.1.10) from the public npm registry without a token.
 
-1. In GitHub, open **Settings → Developer settings → Personal access tokens → Tokens (classic)** and generate a token with **`read:packages`**. Fine-grained tokens are not supported. See [GitHub's token guide](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-personal-access-token-classic).
-2. Ensure your account can access `@nvidia/openshell-sdk`; authorize the token for SSO if required by its organization. See [GitHub Packages authentication](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry#authenticating-to-github-packages).
-3. Supply the token privately in the shell where you will install dependencies. For an interactive **Bash** shell, this prompt hides the value and keeps it out of the command itself:
-
-   ```bash
-   read -r -s -p 'GitHub Packages token: ' NVIDIA_NPM_TOKEN
-   printf '\n'
-   export NVIDIA_NPM_TOKEN
-   ```
-
-The export lasts for this shell and its children. Use your own secret tooling for persistence; do not put token values in settings, policy files, or committed shell configuration.
-
-### 4. Load the package in Pi
-
-Follow the root README's [repository setup](../../README.md#use-the-entire-repository) or [copy-package setup](../../README.md#copy-packages-into-your-own-pi-configuration), installing dependencies in the shell from step 3. Those instructions also select the Pi configuration directory.
+Follow the root README's [repository setup](../../README.md#use-the-entire-repository) or [copy-package setup](../../README.md#copy-packages-into-your-own-pi-configuration). Those instructions also select the Pi configuration directory.
 
 **Before normal model use, configure project access below.** Loading the extension does not grant access to your project.
 
@@ -170,7 +156,7 @@ Two Pi instances have separate runtime resources but may edit the same live file
 
 ## Optional: access private repositories and package registries
 
-Configure credentials here for Git and package-manager commands **inside the container**. Skip this section for operations that need no credentials. The installation token `NVIDIA_NPM_TOKEN` is not forwarded automatically.
+Configure credentials here for Git and package-manager commands **inside the container**. Skip this section for operations that need no credentials.
 
 A **provider profile** declares credential keys, destination bindings, and optional network grants. A **provider instance** stores concrete credentials and configuration for that profile. This extension creates provider instances from selected host credentials and attaches them to the sandbox. OpenShell 0.1.10 has **no built-in profiles**; importing a profile alone does not attach it or grant permissions.
 

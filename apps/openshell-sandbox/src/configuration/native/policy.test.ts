@@ -1,6 +1,6 @@
 import { describe, expect, test as it } from "bun:test";
+import { SandboxPolicySchema } from "@ai-openshell/sdk/raw";
 import { fromBinary, toBinary } from "@bufbuild/protobuf";
-import { SandboxPolicySchema } from "@nvidia/openshell-sdk/raw";
 import { decodeNativePolicy } from "./policy.ts";
 
 const EXAMPLE_PORT = 443;

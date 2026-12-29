@@ -1,5 +1,5 @@
+import type { ProviderProfile } from "@ai-openshell/sdk/raw";
 import type { JsonObject } from "@bufbuild/protobuf";
-import type { ProviderProfile } from "@nvidia/openshell-sdk/raw";
 import {
   invalid,
   object,
@@ -103,7 +103,7 @@ export async function decodeNativeProfiles(
     // Defer SDK loading until the fail-closed model route is installed.
     const [{ fromJson }, { ProviderProfileSchema }] = await Promise.all([
       import("@bufbuild/protobuf"),
-      import("@nvidia/openshell-sdk/raw"),
+      import("@ai-openshell/sdk/raw"),
     ]);
     const profiles = converted.map((item) =>
       fromJson(ProviderProfileSchema, item),
