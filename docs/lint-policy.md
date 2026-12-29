@@ -1,6 +1,7 @@
 # Lint rule policy
 
-[The root `biome.jsonc`](../biome.jsonc) is the authoritative configuration. It uses
+[The root `biome.jsonc`](../biome.jsonc) controls file discovery and extends
+[`biome-configs/configs/base`](../libs/biome-configs/configs/base.jsonc). The base uses
 Biome's `all` preset with explicit project decisions and comments explaining disabled
 rules. This reference covers the 29 rules reviewed during the lint cleanup, not
 every rule enabled by the preset or the custom Grit plugins.
