@@ -11,7 +11,7 @@ import type { PiNativeCapabilities } from "../native-capabilities.ts";
 
 const fixtureUid = 1000;
 const fixturePort = 43_123;
-const sdkCapabilities = await import("@nvidia/openshell-sdk");
+const sdkCapabilities = await import("@ai-openshell/sdk");
 // Gateway port allocation stays real; only its native socket constructor is replaced.
 const socketCapabilities = await import("node:net");
 

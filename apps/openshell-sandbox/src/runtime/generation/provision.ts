@@ -1,4 +1,4 @@
-import type { SandboxPolicy } from "@nvidia/openshell-sdk/raw";
+import type { SandboxPolicy } from "@ai-openshell/sdk/raw";
 import { freeze } from "../../configuration/index.ts";
 import type { ManagedGateway } from "../../gateway/index.ts";
 import type { ProjectWorkspace } from "../../workspace/index.ts";

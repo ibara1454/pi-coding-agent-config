@@ -1,10 +1,10 @@
 import { describe, expect, test as it, spyOn } from "bun:test";
-import { create } from "@bufbuild/protobuf";
 import {
   ImportProviderProfilesResponseSchema,
   type ProviderProfileResponse,
   ProviderProfileResponseSchema,
-} from "@nvidia/openshell-sdk/raw";
+} from "@ai-openshell/sdk/raw";
+import { create } from "@bufbuild/protobuf";
 // biome-ignore lint/performance/noNamespaceImport: Scoped spies must replace the live provider acquisition binding.
 import * as nativeProvider from "./native-provider.ts";
 import { provisionProviders } from "./provisioning.ts";

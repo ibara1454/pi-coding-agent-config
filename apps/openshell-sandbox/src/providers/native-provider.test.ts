@@ -1,10 +1,10 @@
 import { describe, expect, test as it, spyOn } from "bun:test";
-import { create } from "@bufbuild/protobuf";
 import {
   DeleteProviderResponseSchema,
   DeletionOutcome,
   ProviderResponseSchema,
-} from "@nvidia/openshell-sdk/raw";
+} from "@ai-openshell/sdk/raw";
+import { create } from "@bufbuild/protobuf";
 import type { OwnedResource } from "../host/index.ts";
 import { createNativeProvider } from "./native-provider.ts";
 import { gateway } from "./test/provisioning.helper.ts";
