@@ -1,4 +1,4 @@
-import type { SandboxRef } from "@nvidia/openshell-sdk";
+import type { SandboxRef } from "@ai-openshell/sdk";
 import { RuntimeFailure } from "../../diagnostics/index.ts";
 import {
   assertLive,
@@ -111,7 +111,7 @@ async function lookup(
     return sandbox;
   } catch (error) {
     // Dynamic SDK load preserves fail-closed Bash registration before native code loads.
-    const { SdkError } = await import("@nvidia/openshell-sdk");
+    const { SdkError } = await import("@ai-openshell/sdk");
     if (error instanceof SdkError && error.code === "not_found") {
       return undefined;
     }
@@ -163,7 +163,7 @@ async function deleteAcknowledged(
       { signal: limit.signal, timeoutMs: limit.remaining() },
     );
     // Native dependencies must load only after fail-closed model Bash registration.
-    const { DeletionOutcome } = await import("@nvidia/openshell-sdk/raw");
+    const { DeletionOutcome } = await import("@ai-openshell/sdk/raw");
     if (
       response.sandboxId !== resources.sandboxId ||
       ![DeletionOutcome.COMPLETED, DeletionOutcome.ACCEPTED].includes(

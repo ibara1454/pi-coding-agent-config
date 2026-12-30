@@ -19,6 +19,7 @@ const REFRESH_STRATEGIES = {
   ["oauth2_client_credentials"]: 4,
   ["google_service_account_jwt"]: 5,
   ["aws_sts_assume_role"]: 6,
+  ["github_app_installation"]: 7,
 };
 const DURATION_PATTERN = /^-?\d+(?:\.\d{1,9})?s$/u;
 

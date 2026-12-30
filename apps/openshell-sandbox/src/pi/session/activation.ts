@@ -10,6 +10,7 @@ import {
   HostProcessError,
   type ManagedProcess,
 } from "../../host/index.ts";
+import type * as runtimeModule from "../../runtime/index.ts";
 import type { RuntimeEffects, SandboxRuntime } from "../../runtime/index.ts";
 import type { PiNativeCapabilities } from "../index.ts";
 import { createRuntimeObserver, publishFailure } from "./ui.ts";
@@ -21,10 +22,11 @@ export class AdapterActivation {
   readonly controller = new AbortController();
   readonly context: ExtensionContext;
   private readonly native: PiNativeCapabilities | undefined;
-  private preflight: Promise<RuntimeEffects> | undefined;
+  private preflight:
+    | { pending: Promise<RuntimeEffects>; runtime: typeof runtimeModule }
+    | undefined;
   private prerequisiteChild: ManagedProcess | undefined;
   private disposal: Promise<void> | undefined;
-  current: boolean;
   runtime: SandboxRuntime | undefined;
   failure = new Error(
     "OpenShell preparation has not completed; model Bash is blocked.",
@@ -37,7 +39,13 @@ export class AdapterActivation {
   constructor(context: ExtensionContext, native?: PiNativeCapabilities) {
     this.context = context;
     this.native = native;
-    this.current = true;
+  }
+
+  /** Reports whether this activation still admits work and publication.
+   * @example After retire(), activation.current is false even during cleanup.
+   */
+  get current(): boolean {
+    return !this.controller.signal.aborted;
   }
 
   /** Reads the selected snapshot and starts observed background native preparation.
@@ -87,13 +95,12 @@ export class AdapterActivation {
     pi: ExtensionAPI,
     environment: SandboxEnvironment,
   ): Promise<void> {
-    // Static runtime imports would load SDK code before fail-closed host registration.
-    const { createSandboxRuntime, createRuntimeEffects } = await import(
-      "../../runtime/index.ts"
-    );
+    // The runtime also imports configuration. Load it only after validation.
+    const runtime = await import("../../runtime/index.ts");
     if (!this.current) {
       return;
     }
+    const { createRuntimeEffects, createSandboxRuntime } = runtime;
     const preflight = createRuntimeEffects(
       this.controller,
       captureHostContext(this.native?.capture),
@@ -110,19 +117,19 @@ export class AdapterActivation {
       }
       throw error;
     });
-    this.preflight = preflight;
+    this.preflight = { pending: preflight, runtime };
     let effects: RuntimeEffects;
     try {
       effects = await preflight;
     } catch (error) {
-      if (!this.current && this.prerequisiteChild) {
+      if (this.controller.signal.aborted && this.prerequisiteChild) {
         await this.dispose(pi).catch(() => undefined);
       }
       throw error;
     } finally {
       this.preflight = undefined;
     }
-    if (!this.current) {
+    if (this.controller.signal.aborted) {
       return;
     }
     const created = await createSandboxRuntime(
@@ -130,7 +137,7 @@ export class AdapterActivation {
       effects,
       createRuntimeObserver(pi, this.context),
     );
-    if (!this.current) {
+    if (this.controller.signal.aborted) {
       try {
         await created.dispose();
       } catch (error) {
@@ -148,7 +155,6 @@ export class AdapterActivation {
    * @example retire() makes every late observer callback inert.
    */
   retire(): void {
-    this.current = false;
     this.controller.abort();
   }
 
@@ -167,10 +173,8 @@ export class AdapterActivation {
         try {
           const { preflight } = this;
           if (preflight) {
-            // Static runtime imports would load SDK code before fail-closed registration.
-            const { CLEANUP_TIMEOUT_MS, deadline, waitBounded } = await import(
-              "../../runtime/index.ts"
-            );
+            const { CLEANUP_TIMEOUT_MS, deadline, waitBounded } =
+              preflight.runtime;
             const limit = deadline(
               this.native?.runtime?.execution ?? {
                 setTimer: setTimeout,
@@ -180,7 +184,7 @@ export class AdapterActivation {
             );
             try {
               await waitBounded(
-                preflight.catch(() => undefined),
+                preflight.pending.catch(() => undefined),
                 limit.signal,
               );
             } finally {

@@ -6,12 +6,12 @@ import {
   test as it,
   mock,
 } from "bun:test";
-import { create } from "@bufbuild/protobuf";
-import { type SandboxRef, SdkError } from "@nvidia/openshell-sdk";
+import { type SandboxRef, SdkError } from "@ai-openshell/sdk";
 import {
   DeleteSandboxResponseSchema,
   DeletionOutcome,
-} from "@nvidia/openshell-sdk/raw";
+} from "@ai-openshell/sdk/raw";
+import { create } from "@bufbuild/protobuf";
 import type { OwnedResource } from "../../host/index.ts";
 import { unitRuntimeFixture } from "../test/index.helper.ts";
 import { cleanupGeneration } from "./cleanup.ts";

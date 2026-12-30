@@ -12,7 +12,7 @@
     "biome": "./biome-manifest.json"
   },
   "devDependencies": {
-    "@biomejs/wasm-nodejs": "2.6.8"
+    "@biomejs/wasm-nodejs": "2.6.12"
   },
   "scripts": {
     "lint": "biome check --error-on-warnings .",

@@ -1,5 +1,4 @@
-import { create } from "@bufbuild/protobuf";
-import { SdkError } from "@nvidia/openshell-sdk";
+import { SdkError } from "@ai-openshell/sdk";
 import {
   DeletionOutcome,
   ImportProviderProfilesResponseSchema,
@@ -10,7 +9,8 @@ import {
   type ProviderResponse,
   ProviderResponseSchema,
   SandboxPolicySchema,
-} from "@nvidia/openshell-sdk/raw";
+} from "@ai-openshell/sdk/raw";
+import { create } from "@bufbuild/protobuf";
 import type {
   ProviderConfiguration,
   SandboxEnvironment,

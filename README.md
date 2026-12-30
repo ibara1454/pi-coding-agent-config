@@ -71,7 +71,7 @@ see [Pi's getting-started guide](https://github.com/earendil-works/pi/blob/v1.5.
 ### Use the entire repository
 
 Before installing dependencies, follow the OpenShell
-[prerequisites and private-registry authentication](apps/openshell-sandbox/README.md#installation-and-prerequisites);
+[prerequisites](apps/openshell-sandbox/README.md#installation-and-prerequisites);
 complete its [project-policy setup](apps/openshell-sandbox/README.md#configuration)
 before normal model use.
 
@@ -131,7 +131,7 @@ from the repository needs no build.
    `~/.pi/agent/extensions/omp-status-line/`. If `PI_CODING_AGENT_DIR` is already set, use
    its `extensions/` directory instead. Include `package.json`, the entrypoint,
    supporting source files, and assets; omit generated `node_modules/` directories.
-   For OpenShell, include its `bunfig.toml` and follow the linked prerequisites.
+   For OpenShell, follow the linked prerequisites.
 2. Open each copied package directory and install its runtime dependencies there:
 
    ```sh

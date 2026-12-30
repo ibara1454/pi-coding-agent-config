@@ -1,6 +1,6 @@
 import { isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { ProviderProfile, SandboxPolicy } from "@nvidia/openshell-sdk/raw";
+import type { ProviderProfile, SandboxPolicy } from "@ai-openshell/sdk/raw";
 import { decodeNativePolicy, decodeNativeProfiles } from "./native/index.ts";
 import {
   normalizeProviders,

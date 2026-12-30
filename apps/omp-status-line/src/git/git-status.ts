@@ -338,11 +338,11 @@ export function createGitStatus(effects: GitEffects) {
   }
 
   /**
-   * Reads job ownership with cancellation checks around the host context callback.
+   * Skips the host context read for cancelled jobs. Callers check for reentrant cancellation.
    * @param state Session owning the in-flight command; only read here.
    * @param context Command's captured host identity and working directory.
-   * @param controller Job-owned cancellation checked before and after the host read.
-   * @returns Undefined when cancelled, otherwise whether the context still matches.
+   * @param controller Job-owned cancellation checked before the host read.
+   * @returns Undefined when already cancelled, otherwise whether the context still matches.
    * @example readJobOwnership(state, context, controller); // False for a replaced host.
    */
   function readJobOwnership(
@@ -353,11 +353,7 @@ export function createGitStatus(effects: GitEffects) {
     if (!state.active || controller.signal.aborted) {
       return undefined;
     }
-    const owned = ownsContext(context);
-    if (!state.active || controller.signal.aborted) {
-      return undefined;
-    }
-    return owned;
+    return ownsContext(context);
   }
 
   /**
@@ -365,7 +361,7 @@ export function createGitStatus(effects: GitEffects) {
    * Host reads may reenter the owner; cancellation is checked around those effects.
    * @param state Session whose activity is read, never changed.
    * @param context Command's captured host identity and working directory.
-   * @param controller Job-owned cancellation, read before and after host callbacks.
+   * @param controller Job-owned cancellation checked before context and after branch reads.
    * @param result Command outcome; rejection retains counts, while nonzero exits clear them.
    * @returns Undefined after cancellation; otherwise the owner's publication decision.
    * Clear decisions contain no snapshot: the owner must use its current cache after PR abort effects.
@@ -387,14 +383,14 @@ export function createGitStatus(effects: GitEffects) {
     | { kind: "clear-pr" | "retain"; branch: string | undefined }
     | undefined {
     const owned = readJobOwnership(state, context, controller);
-    if (owned === undefined) {
+    if (owned === undefined || !state.active) {
       return undefined;
     }
     if (!owned) {
       return { kind: "unowned" };
     }
     const branch = readBranch();
-    if (!state.active || controller.signal.aborted) {
+    if (controller.signal.aborted) {
       return undefined;
     }
     if (result?.code === 0) {
@@ -492,7 +488,7 @@ export function createGitStatus(effects: GitEffects) {
         state.prImmediate = undefined;
         state.prKey = undefined;
         state.prContext = undefined;
-        if (!state.active) {
+        if (controller.signal.aborted) {
           return;
         }
         // Read the current cache only after potentially reentrant abort effects.
@@ -503,7 +499,7 @@ export function createGitStatus(effects: GitEffects) {
         );
       }
       state.lastFetch = Date.now();
-      if (state.active && !controller.signal.aborted) {
+      if (!controller.signal.aborted) {
         notifyChanged();
       }
     } catch {
@@ -542,7 +538,7 @@ export function createGitStatus(effects: GitEffects) {
         controller,
       );
       const owned = readJobOwnership(state, context, controller);
-      if (owned === undefined) {
+      if (owned === undefined || controller.signal.aborted) {
         return;
       }
       if (owned && state.prKey === key) {
