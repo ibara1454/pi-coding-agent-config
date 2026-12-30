@@ -1,14 +1,13 @@
 import { describe, expect, test as it, mock, spyOn } from "bun:test";
 import { EventEmitter } from "node:events";
 import type { BashOperations } from "@earendil-works/pi-coding-agent";
+// biome-ignore lint/performance/noNamespaceImport: Bun spyOn needs the live Pi module to intercept createBashTool.
+import * as piCapabilities from "@earendil-works/pi-coding-agent";
 import { RuntimeFailure } from "../diagnostics/index.ts";
 import type { ExecutionEvents } from "../runtime/index.ts";
 import { registerModelBash } from "./bash.ts";
 import { AdapterActivation } from "./session/index.ts";
 import { adapterFixture } from "./test/adapter.helper.ts";
-
-// Captures the live SDK capability used by the adapter's registration boundary.
-const piCapabilities = await import("@earendil-works/pi-coding-agent");
 
 const firstOutputByte = 65;
 const secondOutputByte = 66;

@@ -1,10 +1,10 @@
 import { describe, expect, test as it, spyOn } from "bun:test";
 import type { BashOperations } from "@earendil-works/pi-coding-agent";
+// biome-ignore lint/performance/noNamespaceImport: Bun spyOn needs the live Pi module to intercept createBashTool.
+import * as piCapabilities from "@earendil-works/pi-coding-agent";
 import { registerSandbox } from "./registration.ts";
 import { AdapterActivation } from "./session/index.ts";
 import { adapterFixture } from "./test/adapter.helper.ts";
-
-const piCapabilities = await import("@earendil-works/pi-coding-agent");
 
 describe("registerSandbox", () => {
   it("should keep model Bash fail-closed and read the live pointer across start and shutdown", async () => {
