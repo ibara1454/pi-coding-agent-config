@@ -1,6 +1,6 @@
 import { isAbsolute, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import type { ProviderProfile, SandboxPolicy } from "@ai-openshell/sdk/raw";
+import { DEFAULT_POLICY_PATH } from "../assets.ts";
 import { decodeNativePolicy, decodeNativeProfiles } from "./native/index.ts";
 import {
   normalizeProviders,
@@ -166,9 +166,7 @@ async function loadSandboxSelection(
       )
     : {};
   const selected = {
-    policyPath: fileURLToPath(
-      new URL("../../assets/policy.yaml", import.meta.url),
-    ),
+    policyPath: DEFAULT_POLICY_PATH,
     profilePaths: [],
     providers: [],
     ...global,

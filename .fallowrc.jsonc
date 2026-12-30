@@ -6,6 +6,7 @@
       // apps/openshell-sandbox/
       // └── src/
       //     ├── index.ts           → sandbox
+      //     ├── assets.ts          → sandbox
       //     ├── configuration/     → sandbox/configuration
       //     ├── diagnostics/       → sandbox/diagnostics
       //     ├── gateway/           → sandbox/gateway
@@ -18,14 +19,14 @@
       {
         "name": "sandbox",
         "root": "apps/openshell-sandbox",
-        "patterns": ["src/index.ts"],
+        "patterns": ["src/index.ts", "src/assets.ts"],
         "autoDiscover": ["src"],
         "publicFiles": ["index.ts", "test/index.helper.ts"]
       },
       {
         "name": "lsp",
         "root": "apps/omp-lsp",
-        "patterns": ["src/index.ts"],
+        "patterns": ["src/index.ts", "src/assets.ts"],
         "autoDiscover": ["src"],
         "publicFiles": ["index.ts", "test/index.helper.ts"]
       },

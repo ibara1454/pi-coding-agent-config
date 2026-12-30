@@ -3,8 +3,20 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "pi-package"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ibara1454/pi-coding-agent-config.git",
+    "directory": "apps/provider-base-url-overrides"
+  },
+  "files": [
+    "src/index.ts"
+  ],
   "scripts": {
-    "build": "bun ../../libs/pi-build/build.ts",
+    "build": "rm -rf dist && bun build ./src/index.ts --target=node --outfile=./dist/src/index.ts --external=@earendil-works/pi-ai --external=@earendil-works/pi-coding-agent && cp package.json README.md ../../LICENSE dist/",
     "lint": "biome check --error-on-warnings .",
     "lint:fix": "biome check --write --error-on-warnings .",
     "test": "bun test --cwd=../.. ./apps/provider-base-url-overrides --coverage --coverage-dir=./apps/provider-base-url-overrides/coverage --only-failures",

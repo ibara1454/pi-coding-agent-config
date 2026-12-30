@@ -76,7 +76,7 @@ Both binaries must be on `PATH`, both versions must be `0.1.10`, and `openshell 
 
 ### 3. Load the package in Pi
 
-Follow the root README's [repository setup](../../README.md#use-the-entire-repository) or [copy-package setup](../../README.md#copy-packages-into-your-own-pi-configuration). Those instructions also select the Pi configuration directory.
+Follow the root README's [repository setup](https://github.com/ibara1454/pi-coding-agent-config/blob/main/README.md#use-the-entire-repository) or [copy-package setup](https://github.com/ibara1454/pi-coding-agent-config/blob/main/README.md#copy-packages-into-your-own-pi-configuration). Those instructions also select the Pi configuration directory.
 
 **Before normal model use, configure project access below.** Loading the extension does not grant access to your project.
 
@@ -130,7 +130,7 @@ Project settings are read only after you trust the project in Pi. Trust includes
 - **Replacement:** `providers` and `profilePaths` replace entire arrays, including `[]`. The selected YAML policy replaces the bundled document; it is not merged with it.
 - **Validation:** absent settings are optional; malformed/unreadable present settings or selected documents block model Bash. Unknown native fields are not silently dropped.
 
-See [configuration and trust boundaries](adr/0001-openshell-configuration-and-trust-boundaries.md) for native validation and permission details.
+See [configuration and trust boundaries](https://github.com/ibara1454/pi-coding-agent-config/blob/main/apps/openshell-sandbox/adr/0001-openshell-configuration-and-trust-boundaries.md) for native validation and permission details.
 
 ### 3. Activate and check model Bash
 
@@ -202,7 +202,7 @@ The command uses OpenShell's workload `GITHUB_TOKEN` **placeholder**, not the ho
 
 Git's `-c` options apply only to this invocation: no credential helper is saved, and neither `~/.gitconfig` nor project Git configuration is written. Repeat the same command-scoped options for later authenticated operations—for example, replace `ls-remote "$remote"` with `fetch "$remote"` to fetch into the current repository.
 
-For an npm provider-profile example, see [custom credential profiles](adr/0001-openshell-configuration-and-trust-boundaries.md#custom-credential-profiles-and-authenticated-clients).
+For an npm provider-profile example, see [custom credential profiles](https://github.com/ibara1454/pi-coding-agent-config/blob/main/apps/openshell-sandbox/adr/0001-openshell-configuration-and-trust-boundaries.md#custom-credential-profiles-and-authenticated-clients).
 
 ## Usage
 
@@ -223,7 +223,7 @@ If Git rejects mounted ownership, review the ownership mismatch and configure `s
 2. Use that saved transcript, not a later `/sandbox` display. `/reload` starts an independent activation; it **does not repair or clean up old resources**.
 3. Before separate operator cleanup, verify exact native identities and ownership. If creation is unknown, independently prove the backend create operation has finished; `NotFound` alone is insufficient. Never delete by name prefix. There is no automatic orphan/crash-recovery sweep.
 
-See [lifecycle and cleanup guarantees](adr/0002-openshell-runtime-and-lifecycle.md#lifetimes-and-cancellation) before operator recovery. Caller timeouts and SDK stream aborts do not prove backend termination; cleanup tracks only the owned gateway's direct child, not all descendants.
+See [lifecycle and cleanup guarantees](https://github.com/ibara1454/pi-coding-agent-config/blob/main/apps/openshell-sandbox/adr/0002-openshell-runtime-and-lifecycle.md#lifetimes-and-cancellation) before operator recovery. Caller timeouts and SDK stream aborts do not prove backend termination; cleanup tracks only the owned gateway's direct child, not all descendants.
 
 ### Empty HTTP response bodies (OpenShell 0.1.10)
 
@@ -231,5 +231,5 @@ Source review of the [ordinary HTTP relay](https://github.com/ai-openshell/opens
 
 ## Contributing
 
-See the [contributor guide](CONTRIBUTING.md) for the package structure and module/test-helper conventions.
+See the [contributor guide](https://github.com/ibara1454/pi-coding-agent-config/blob/main/apps/openshell-sandbox/CONTRIBUTING.md) for the package structure and module/test-helper conventions.
 

@@ -178,15 +178,20 @@ This table highlights the Pi packages in `apps/`.
 
 ## Preparing npm packages
 
-Maintainers can run `bun run build` at the repository root for all apps or in
-one app directory for that package. Each `apps/<app>/dist/` is a standalone
-npm package. Run `bun pm pack` inside it to inspect a tarball locally.
-Source installations need no build.
+Run `bun run build` at the repository root for all apps or in one app directory.
+Each bundle uses the same `src/index.ts` entry as the source package. Source
+installations need no build.
 
-Declare external runtime packages in the app's `dependencies` and Pi host
-packages in its `peerDependencies`, including imports made by bundled libraries.
-Declare private libraries in `devDependencies` with
-`workspace:*` so the build bundles their imported code.
+Keep the app's `--external` flags in sync with its `dependencies` and
+`peerDependencies`, including packages used by shared code. Declare private
+libraries as `workspace:*` development dependencies and let Bun bundle them.
+
+To prepare a tarball, run this from the app directory after building.
+It removes development fields and the private flag from the copy in `dist/`.
+
+```sh
+cd dist && bun pm pkg delete private scripts devDependencies && bun pm pack
+```
 
 ## Validation
 

@@ -10,9 +10,9 @@ import {
 } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
-import { fileURLToPath } from "node:url";
 import { Minimatch } from "minimatch";
 import { parseDocument } from "yaml";
+import { DEFAULTS_PATH } from "../assets.ts";
 import type { LspConfig, LspSettings, ServerConfig } from "../runtime/index.ts";
 
 const LEADING_DOT = /^\./;
@@ -753,9 +753,7 @@ async function readLspConfigLayers(
   const settingsOverrides: Partial<LspSettings>[] = [];
   const merged = new Map<string, ServerConfig>();
   const customizedLaunchers = new Set<string>();
-  const defaults = await readConfig(
-    fileURLToPath(new URL("../../assets/defaults.json", import.meta.url)),
-  );
+  const defaults = await readConfig(DEFAULTS_PATH);
   if (!record(defaults)) {
     throw new Error("LSP bundled defaults must contain a server map");
   }

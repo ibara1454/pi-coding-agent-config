@@ -3,8 +3,20 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "pi-package"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ibara1454/pi-coding-agent-config.git",
+    "directory": "apps/omp-status-line"
+  },
+  "files": [
+    "src/index.ts"
+  ],
   "scripts": {
-    "build": "bun ../../libs/pi-build/build.ts",
+    "build": "rm -rf dist && bun build ./src/index.ts --target=node --outfile=./dist/src/index.ts --external=@earendil-works/pi-coding-agent --external=@earendil-works/pi-tui && cp package.json README.md ../../LICENSE dist/",
     "lint": "biome check --error-on-warnings .",
     "lint:fix": "biome check --write --error-on-warnings .",
     "test": "bun test --cwd=../.. ./apps/omp-status-line --coverage --coverage-dir=./apps/omp-status-line/coverage --only-failures",
