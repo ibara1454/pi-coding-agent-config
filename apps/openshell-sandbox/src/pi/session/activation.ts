@@ -10,6 +10,7 @@ import {
   HostProcessError,
   type ManagedProcess,
 } from "../../host/index.ts";
+import type * as runtimeModule from "../../runtime/index.ts";
 import type { RuntimeEffects, SandboxRuntime } from "../../runtime/index.ts";
 import type { PiNativeCapabilities } from "../index.ts";
 import { createRuntimeObserver, publishFailure } from "./ui.ts";
@@ -21,7 +22,9 @@ export class AdapterActivation {
   readonly controller = new AbortController();
   readonly context: ExtensionContext;
   private readonly native: PiNativeCapabilities | undefined;
-  private preflight: Promise<RuntimeEffects> | undefined;
+  private preflight:
+    | { pending: Promise<RuntimeEffects>; runtime: typeof runtimeModule }
+    | undefined;
   private prerequisiteChild: ManagedProcess | undefined;
   private disposal: Promise<void> | undefined;
   current: boolean;
@@ -87,13 +90,12 @@ export class AdapterActivation {
     pi: ExtensionAPI,
     environment: SandboxEnvironment,
   ): Promise<void> {
-    // Static runtime imports would load SDK code before fail-closed host registration.
-    const { createSandboxRuntime, createRuntimeEffects } = await import(
-      "../../runtime/index.ts"
-    );
+    // The runtime also imports configuration. Load it only after validation.
+    const runtime = await import("../../runtime/index.ts");
     if (!this.current) {
       return;
     }
+    const { createRuntimeEffects, createSandboxRuntime } = runtime;
     const preflight = createRuntimeEffects(
       this.controller,
       captureHostContext(this.native?.capture),
@@ -110,7 +112,7 @@ export class AdapterActivation {
       }
       throw error;
     });
-    this.preflight = preflight;
+    this.preflight = { pending: preflight, runtime };
     let effects: RuntimeEffects;
     try {
       effects = await preflight;
@@ -167,10 +169,8 @@ export class AdapterActivation {
         try {
           const { preflight } = this;
           if (preflight) {
-            // Static runtime imports would load SDK code before fail-closed registration.
-            const { CLEANUP_TIMEOUT_MS, deadline, waitBounded } = await import(
-              "../../runtime/index.ts"
-            );
+            const { CLEANUP_TIMEOUT_MS, deadline, waitBounded } =
+              preflight.runtime;
             const limit = deadline(
               this.native?.runtime?.execution ?? {
                 setTimer: setTimeout,
@@ -180,7 +180,7 @@ export class AdapterActivation {
             );
             try {
               await waitBounded(
-                preflight.catch(() => undefined),
+                preflight.pending.catch(() => undefined),
                 limit.signal,
               );
             } finally {

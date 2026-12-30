@@ -3,7 +3,8 @@ import { EventEmitter } from "node:events";
 import type { ObjectEncodingOptions } from "node:fs";
 import type * as fs from "node:fs/promises";
 import type { Server } from "node:net";
-import net from "node:net";
+import net, * as socketCapabilities from "node:net";
+import { OpenShellClient } from "@ai-openshell/sdk";
 import type { HostCaptureEffects } from "../../host/index.ts";
 import type { RuntimeFixture } from "../../runtime/test/index.helper.ts";
 import { unitRuntimeFixture } from "../../runtime/test/index.helper.ts";
@@ -11,9 +12,6 @@ import type { PiNativeCapabilities } from "../native-capabilities.ts";
 
 const fixtureUid = 1000;
 const fixturePort = 43_123;
-const sdkCapabilities = await import("@ai-openshell/sdk");
-// Gateway port allocation stays real; only its native socket constructor is replaced.
-const socketCapabilities = await import("node:net");
 
 type ReadPath = Parameters<typeof fs.readFile>[0];
 type ReadOptions = Parameters<typeof fs.readFile>[1];
@@ -138,10 +136,9 @@ export function piNativeFixture() {
     "/fixture/bin/openshell-gateway",
     "native executable",
   );
-  const connect = spyOn(
-    sdkCapabilities.OpenShellClient,
-    "connect",
-  ).mockImplementation(() => Promise.resolve(runtime.sdk.client));
+  const connect = spyOn(OpenShellClient, "connect").mockImplementation(() =>
+    Promise.resolve(runtime.sdk.client),
+  );
   const listener = spyOn(socketCapabilities, "createServer").mockImplementation(
     gatewayListener,
   );

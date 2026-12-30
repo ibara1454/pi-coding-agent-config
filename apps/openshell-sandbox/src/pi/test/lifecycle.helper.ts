@@ -1,11 +1,11 @@
 import { spyOn } from "bun:test";
+import filesystem from "node:fs/promises";
+// biome-ignore lint/performance/noNamespaceImport: Bun spyOn needs the live runtime module to intercept createRuntimeEffects.
+import * as runtimeEffects from "../../runtime/index.ts";
 import type { RuntimeFixture } from "../../runtime/test/index.helper.ts";
 import { runtimeFixture } from "../../runtime/test/index.helper.ts";
 import { adapterFixture } from "./adapter.helper.ts";
 import { baselinePolicy } from "./unit.helper.ts";
-
-const runtimeEffects = await import("../../runtime/index.ts");
-const filesystem = await import("node:fs/promises");
 
 /** Replaces only settings I/O and platform-effect construction, retaining real adapter/runtime logic.
  * All native/fs/RPC effects are in-memory runtime fixtures. Restore after retiring every activation.
