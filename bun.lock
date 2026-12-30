@@ -79,7 +79,7 @@
       "name": "biome-configs",
       "version": "1.0.0",
       "devDependencies": {
-        "@biomejs/wasm-nodejs": "2.6.8",
+        "@biomejs/wasm-nodejs": "2.6.12",
       },
     },
   },
@@ -153,7 +153,7 @@
 
     "@biomejs/cli-win32-x64": ["@biomejs/cli-win32-x64@2.6.12", "", { "os": "win32", "cpu": "x64" }, "sha512-qhKrlRlhBo0gnkcWEgewBMBnq9Czv79vZvywR6PtVPO72KLdLF5pjsL+tOSSxXeCtHCCjObsEg+RLjF3L33sNw=="],
 
-    "@biomejs/wasm-nodejs": ["@biomejs/wasm-nodejs@2.6.8", "", {}, "sha512-wb7ox/FIg7Wlb6yFYVG1rLkw0uxQi7P5pfWDAy+jVRABZuuUTznxBkn7U2LF64HvRAQf3F3/xTJ7+DCysvbfsw=="],
+    "@biomejs/wasm-nodejs": ["@biomejs/wasm-nodejs@2.6.12", "", {}, "sha512-dmqZZvoqBaswZTYP2Mcwx64hT/PRySmGgVneBc0IZ1UN51v0fMKKxUQ364HAXJ4WJYb6FOqZv+QUzpJNXlAiwg=="],
 
     "@bufbuild/protobuf": ["@bufbuild/protobuf@2.17.0", "", {}, "sha512-hcPkSz6D7MiTU/5VBBhK+kxaYDoOdQ6yJRFJ3kS8Nydp+VZXfg1vrpABKPNod8bXMufsVCmiUJVIKFzCzta4uw=="],
 
