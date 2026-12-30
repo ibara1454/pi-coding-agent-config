@@ -96,7 +96,7 @@ export class AdapterActivation {
     const { createSandboxRuntime, createRuntimeEffects } = await import(
       "../../runtime/index.ts"
     );
-    if (this.controller.signal.aborted) {
+    if (!this.current) {
       return;
     }
     const preflight = createRuntimeEffects(
