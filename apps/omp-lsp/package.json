@@ -23,7 +23,7 @@
     "minimatch": "11.0.1",
     "typebox": "1.4.7",
     "vscode-jsonrpc": "10.0.0",
-    "vscode-languageserver-protocol": "3.18.5",
+    "vscode-languageserver-protocol": "3.18.7",
     "yaml": "^2.9.1"
   }
 }
