@@ -1,6 +1,5 @@
 {
   "name": "pi-extension-omp-status-line",
-  "private": true,
   "version": "1.0.0",
   "type": "module",
   "license": "MIT",
@@ -13,10 +12,11 @@
     "directory": "apps/omp-status-line"
   },
   "files": [
-    "src/index.ts"
+    "dist/index.ts"
   ],
   "scripts": {
-    "build": "rm -rf dist && bun build ./src/index.ts --target=node --outfile=./dist/src/index.ts --external=@earendil-works/pi-coding-agent --external=@earendil-works/pi-tui && cp package.json README.md ../../LICENSE dist/",
+    "build": "bun build ./src/index.ts --target=node --outfile=./dist/index.ts --external=@earendil-works/pi-coding-agent --external=@earendil-works/pi-tui",
+    "prepack": "rimraf dist && bun run build",
     "lint": "biome check --error-on-warnings .",
     "lint:fix": "biome check --write --error-on-warnings .",
     "test": "bun test --cwd=../.. ./apps/omp-status-line --coverage --coverage-dir=./apps/omp-status-line/coverage --only-failures",
@@ -29,7 +29,7 @@
   },
   "pi": {
     "extensions": [
-      "./src/index.ts"
+      "./dist/index.ts"
     ]
   }
 }

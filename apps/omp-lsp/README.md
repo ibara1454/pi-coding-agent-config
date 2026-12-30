@@ -8,18 +8,19 @@ From the repository root:
 
 ```sh
 bun install --frozen-lockfile
+bun run build
 PI_CODING_AGENT_DIR="$(realpath config/pi)" pi
 ```
 
 The tracked `config/pi/settings.json` loads this package through `../../apps`. `PI_CODING_AGENT_DIR` must name the canonical configuration directory, not `settings.json` or an unresolved symlink.
 
-For a one-off run after installing workspace dependencies:
+For a one-off run after building:
 
 ```sh
-pi -e "$(realpath apps/omp-lsp/src/index.ts)"
+pi -e "$(realpath apps/omp-lsp)"
 ```
 
-To use the package independently, copy the complete `apps/omp-lsp/` directory into your Pi configuration's `extensions/` directory, omitting generated `node_modules/`. Run `bun install --production --omit=peer` inside the copied package, then restart Pi or run `/reload`. Keep its `src/` directory (including the `src/index.ts` entrypoint), `assets/defaults.json`, package metadata, and `LICENSE`; copying only `src/index.ts` is insufficient.
+To use the package independently, copy the built `apps/omp-lsp/` directory into your Pi configuration's `extensions/` directory, omitting `node_modules/`. Keep `dist/index.ts`, `assets/defaults.json`, `package.json`, and `LICENSE`. Run `bun install --production --omit=peer` inside the copied package, then restart Pi or run `/reload`.
 
 ### Supported languages and servers to install
 

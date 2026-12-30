@@ -1,6 +1,5 @@
 {
   "name": "omp-welcome",
-  "private": true,
   "version": "1.0.0",
   "type": "module",
   "license": "MIT",
@@ -13,10 +12,11 @@
     "directory": "apps/omp-welcome"
   },
   "files": [
-    "src/index.ts"
+    "dist/index.ts"
   ],
   "scripts": {
-    "build": "rm -rf dist && bun build ./src/index.ts --target=node --outfile=./dist/src/index.ts --external=semver --external=@earendil-works/pi-coding-agent && cp package.json README.md ../../LICENSE dist/",
+    "build": "bun build ./src/index.ts --target=node --outfile=./dist/index.ts --external=semver --external=@earendil-works/pi-coding-agent",
+    "prepack": "rimraf dist && bun run build",
     "lint": "biome check --error-on-warnings .",
     "lint:fix": "biome check --write --error-on-warnings .",
     "test": "bun test --cwd=../.. ./apps/omp-welcome --coverage --coverage-dir=./apps/omp-welcome/coverage --only-failures",
@@ -34,7 +34,7 @@
   },
   "pi": {
     "extensions": [
-      "./src/index.ts"
+      "./dist/index.ts"
     ]
   }
 }

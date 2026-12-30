@@ -14,7 +14,7 @@
   ],
   "tasks": {
     "build": {
-      // Cache restoration overlays dist and can retain deleted package files.
+      // Rebuild when imported workspace library code changes.
       "cache": false
     },
     "//#fallow": {

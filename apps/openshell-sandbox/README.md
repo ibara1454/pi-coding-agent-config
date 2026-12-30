@@ -76,7 +76,7 @@ Both binaries must be on `PATH`, both versions must be `0.1.10`, and `openshell 
 
 ### 3. Load the package in Pi
 
-Follow the root README's [repository setup](https://github.com/ibara1454/pi-coding-agent-config/blob/main/README.md#use-the-entire-repository) or [copy-package setup](https://github.com/ibara1454/pi-coding-agent-config/blob/main/README.md#copy-packages-into-your-own-pi-configuration). Those instructions also select the Pi configuration directory.
+Follow the root README's [repository setup](https://github.com/ibara1454/pi-coding-agent-config/blob/main/README.md#use-the-entire-repository) or [copy-package setup](https://github.com/ibara1454/pi-coding-agent-config/blob/main/README.md#copy-packages-into-your-own-pi-configuration). When installing from source, run `bun run build` at the repository root before starting Pi.
 
 **Before normal model use, configure project access below.** Loading the extension does not grant access to your project.
 

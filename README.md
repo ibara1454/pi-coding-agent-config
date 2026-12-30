@@ -17,8 +17,8 @@ This repository contains personal configuration and customized Pi packages for
 ## Terminology
 
 The [shared glossary](GLOSSARY.md) defines **package** and **extension**.
-Each `apps/<name>/` directory is a package; its `src/index.ts` is an extension
-declared by the package's `pi.extensions` manifest.
+Each `apps/<name>/` directory is a package. Pi loads the extension from
+`dist/index.ts`, the bundle built from `src/index.ts` and declared in `pi.extensions`.
 
 Pi's upstream `--extension` / `-e` flag and `extensions` settings key accept
 package directories as well as extension files. These literal names do not make
@@ -77,11 +77,13 @@ before normal model use.
 
 1. Copy or clone the entire repository to local storage and open its root
    directory. Keep `apps/` and `config/pi/` in their existing relative locations.
-2. Install the repository's locked dependencies, **even if Pi is already installed
-   through npm**. Bun installs the direct and transitive versions from `bun.lock`:
+2. Install the locked dependencies and build all extensions, **even if Pi is
+   already installed through npm**. Rebuild after source changes before starting
+   Pi or running `/reload`.
 
    ```sh
    bun install --frozen-lockfile
+   bun run build
    ```
 
 3. Point Pi at the canonical configuration directory:
@@ -121,17 +123,14 @@ symlink nor a `node_modules` symlink inside `config/pi/`.
 Use this option to keep an existing Pi configuration independent of this
 repository.
 
-For apps with `workspace:*` development dependencies, install workspace
-dependencies and run `bun run build` in the app directory. In step 1, copy the
-**contents** of `dist/` in place of the source files. Loading apps directly
-from the repository needs no build.
+Run `bun install --frozen-lockfile` and `bun run build` at the repository root
+before copying packages. For OpenShell, follow the linked prerequisites.
 
-1. Copy each desired **complete package directory** from `apps/` into your Pi
-   configuration's `extensions/` directory. For example, copy `apps/omp-status-line/` to
-   `~/.pi/agent/extensions/omp-status-line/`. If `PI_CODING_AGENT_DIR` is already set, use
-   its `extensions/` directory instead. Include `package.json`, the entrypoint,
-   supporting source files, and assets; omit generated `node_modules/` directories.
-   For OpenShell, follow the linked prerequisites.
+1. Copy each desired package into your Pi configuration's `extensions/` directory.
+   For example, copy `apps/omp-status-line/` to
+   `~/.pi/agent/extensions/omp-status-line/`. If `PI_CODING_AGENT_DIR` is already
+   set, use its `extensions/` directory instead. Include `package.json`,
+   `dist/index.ts`, `LICENSE`, and any `assets/` directory. Omit `node_modules/`.
 2. Open each copied package directory and install its runtime dependencies there:
 
    ```sh
@@ -145,18 +144,11 @@ from the repository needs no build.
    directories; do not copy this repository's settings or its `../../apps` entry
    into your independent configuration.
 
-Copying only `src/index.ts` is insufficient for packages with supporting modules.
-
-For a one-off run from the repository root after installing workspace dependencies:
+For a one-off run from the repository root after building, pass the package directory:
 
 ```sh
-pi -e "$(realpath apps/omp-welcome/src/index.ts)"
+pi -e "$(realpath apps/omp-welcome)"
 ```
-
-Direct file references must use `apps/<package>/src/index.ts`; root `index.ts`
-entrypoints are no longer provided. The tracked
-`../../apps` setting needs no change because Pi discovers each package through
-its `pi.extensions` manifest.
 
 See Pi's [extension documentation](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/extensions.md)
 for other loading options.
@@ -178,20 +170,13 @@ This table highlights the Pi packages in `apps/`.
 
 ## Preparing npm packages
 
-Run `bun run build` at the repository root for all apps or in one app directory.
-Each bundle uses the same `src/index.ts` entry as the source package. Source
-installations need no build.
+After installing workspace dependencies, run `bun pm pack` from the app directory
+to inspect the tarball before publishing from that same directory. Both packing
+and publishing run `prepack`, which cleans `dist/` and rebuilds the extension.
 
 Keep the app's `--external` flags in sync with its `dependencies` and
 `peerDependencies`, including packages used by shared code. Declare private
 libraries as `workspace:*` development dependencies and let Bun bundle them.
-
-To prepare a tarball, run this from the app directory after building.
-It removes development fields and the private flag from the copy in `dist/`.
-
-```sh
-cd dist && bun pm pkg delete private scripts devDependencies && bun pm pack
-```
 
 ## Validation
 

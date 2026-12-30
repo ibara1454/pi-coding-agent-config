@@ -128,7 +128,7 @@ or when the current branch has no pull request.
 
 ## Installation in this repository
 
-The package has no runtime dependencies. Set `PI_CODING_AGENT_DIR` to the canonical path of `config/pi`; its tracked `settings.json` loads `apps/omp-status-line` through the `../../apps` directory entry.
+Run `bun install --frozen-lockfile` and `bun run build` from the repository root. Set `PI_CODING_AGENT_DIR` to the canonical path of `config/pi`; its tracked `settings.json` loads `apps/omp-status-line` through the `../../apps` directory entry.
 
 ## Source layout
 

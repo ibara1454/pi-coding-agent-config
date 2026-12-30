@@ -23,6 +23,7 @@ for tool in openshell openshell-gateway; do
   [[ $version == "$tool 0.1.10" ]] || not_run "$tool: expected 0.1.10, got '$version'"
 done
 repo=$(pwd -P)
+bun run --cwd apps/openshell-sandbox build
 umask 077
 proof=$(mktemp -d /var/tmp/openshell-proof.XXXXXXXX)
 printf 'proof=%q\n' "$proof"
@@ -39,7 +40,7 @@ cd -- "$project"
 trap 'printf "%s\n" "$?" > "$proof/pi.exit"' EXIT
 PI_CODING_AGENT_DIR="$run/agent" OPENSHELL_VERIFY_HOST="${run##*/}" \
   bun --bun "$repo/node_modules/.bin/pi" --approve --offline --no-mcp --no-context-files \
-  --no-skills --no-extensions -e "$repo/apps/openshell-sandbox/src/index.ts" \
+  --no-skills --no-extensions -e "$repo/apps/openshell-sandbox" \
   --tools bash --session-dir "$proof/sessions" --tui-mode regular
 )
 ```

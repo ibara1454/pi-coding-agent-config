@@ -43,7 +43,7 @@ Before editing and before delivery, ask: **Which requested behavior, observed fa
 
 - `apps/omp-status-line/` — self-contained ESM status-line/editor-chrome Pi package with Bun tests.
 - `apps/omp-welcome/` — self-contained ESM welcome-header Pi package with Bun tests.
-- `apps/provider-base-url-overrides/` — private ESM Pi package with scoped README and Bun tests.
+- `apps/provider-base-url-overrides/` — ESM Pi package with scoped README and Bun tests.
 - `apps/openshell-sandbox/` — OpenShell-backed model Bash with colocated unit and integration tests.
 - `libs/biome-configs/` — custom GritQL rules with colocated Bun integration tests.
 - `config/pi/` — Pi configuration, runtime ignore rules, managed binary metadata, and npm package state.
@@ -57,7 +57,7 @@ Run commands from the repository root unless stated otherwise.
 # Install every workspace dependency from the root lockfile.
 bun install --frozen-lockfile
 
-# Maintainers only: prepare npm packages in apps/*/dist/.
+# Build Pi extensions before loading them or reloading code changes.
 bun run build
 
 # Run lint and type checking across every workspace.
