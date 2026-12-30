@@ -338,6 +338,20 @@ export function createGitStatus(effects: GitEffects) {
   }
 
   /**
+   * Rechecks job liveness after host callbacks that can synchronously stop the session.
+   * @param state Session owning the job.
+   * @param controller Job's cancellation source.
+   * @returns Whether the job may still publish.
+   * @example isJobActive(state, controller); // False after a PR abort listener calls stop().
+   */
+  function isJobActive(
+    state: Readonly<Session>,
+    controller: AbortController,
+  ): boolean {
+    return state.active && !controller.signal.aborted;
+  }
+
+  /**
    * Reads job ownership with cancellation checks around the host context callback.
    * @param state Session owning the in-flight command; only read here.
    * @param context Command's captured host identity and working directory.
@@ -350,11 +364,11 @@ export function createGitStatus(effects: GitEffects) {
     context: GitContext,
     controller: AbortController,
   ): boolean | undefined {
-    if (!state.active || controller.signal.aborted) {
+    if (!isJobActive(state, controller)) {
       return undefined;
     }
     const owned = ownsContext(context);
-    if (!state.active || controller.signal.aborted) {
+    if (!isJobActive(state, controller)) {
       return undefined;
     }
     return owned;
@@ -394,7 +408,7 @@ export function createGitStatus(effects: GitEffects) {
       return { kind: "unowned" };
     }
     const branch = readBranch();
-    if (!state.active || controller.signal.aborted) {
+    if (!isJobActive(state, controller)) {
       return undefined;
     }
     if (result?.code === 0) {
@@ -492,7 +506,7 @@ export function createGitStatus(effects: GitEffects) {
         state.prImmediate = undefined;
         state.prKey = undefined;
         state.prContext = undefined;
-        if (!state.active) {
+        if (!isJobActive(state, controller)) {
           return;
         }
         // Read the current cache only after potentially reentrant abort effects.
@@ -503,7 +517,7 @@ export function createGitStatus(effects: GitEffects) {
         );
       }
       state.lastFetch = Date.now();
-      if (state.active && !controller.signal.aborted) {
+      if (isJobActive(state, controller)) {
         notifyChanged();
       }
     } catch {

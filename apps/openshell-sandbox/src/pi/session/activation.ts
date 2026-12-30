@@ -24,7 +24,6 @@ export class AdapterActivation {
   private preflight: Promise<RuntimeEffects> | undefined;
   private prerequisiteChild: ManagedProcess | undefined;
   private disposal: Promise<void> | undefined;
-  current: boolean;
   runtime: SandboxRuntime | undefined;
   failure = new Error(
     "OpenShell preparation has not completed; model Bash is blocked.",
@@ -37,7 +36,13 @@ export class AdapterActivation {
   constructor(context: ExtensionContext, native?: PiNativeCapabilities) {
     this.context = context;
     this.native = native;
-    this.current = true;
+  }
+
+  /** Reports whether this activation still admits work and publication.
+   * @example After retire(), activation.current is false even during cleanup.
+   */
+  get current(): boolean {
+    return !this.controller.signal.aborted;
   }
 
   /** Reads the selected snapshot and starts observed background native preparation.
@@ -91,7 +96,7 @@ export class AdapterActivation {
     const { createSandboxRuntime, createRuntimeEffects } = await import(
       "../../runtime/index.ts"
     );
-    if (!this.current) {
+    if (this.controller.signal.aborted) {
       return;
     }
     const preflight = createRuntimeEffects(
@@ -115,14 +120,14 @@ export class AdapterActivation {
     try {
       effects = await preflight;
     } catch (error) {
-      if (!this.current && this.prerequisiteChild) {
+      if (this.controller.signal.aborted && this.prerequisiteChild) {
         await this.dispose(pi).catch(() => undefined);
       }
       throw error;
     } finally {
       this.preflight = undefined;
     }
-    if (!this.current) {
+    if (this.controller.signal.aborted) {
       return;
     }
     const created = await createSandboxRuntime(
@@ -130,7 +135,7 @@ export class AdapterActivation {
       effects,
       createRuntimeObserver(pi, this.context),
     );
-    if (!this.current) {
+    if (this.controller.signal.aborted) {
       try {
         await created.dispose();
       } catch (error) {
@@ -148,7 +153,6 @@ export class AdapterActivation {
    * @example retire() makes every late observer callback inert.
    */
   retire(): void {
-    this.current = false;
     this.controller.abort();
   }
 

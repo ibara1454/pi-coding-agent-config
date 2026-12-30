@@ -24,10 +24,7 @@ export type CleanupEffects = TimerEffects;
 
 export type PreparationStep = "starting" | "gateway" | "providers" | "sandbox";
 export type CreationOutcome =
-  | "not-sent"
-  | "unknown"
-  | "rejected"
-  | "acknowledged";
+  "not-sent" | "unknown" | "rejected" | "acknowledged";
 export type PreparedGateway = Readonly<{
   handle: ManagedGateway;
   providerNames: Readonly<Record<string, string>>;

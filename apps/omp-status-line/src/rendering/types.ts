@@ -5,13 +5,7 @@ import type {
 } from "@earendil-works/pi-coding-agent";
 
 export type StatusLinePreset =
-  | "default"
-  | "minimal"
-  | "compact"
-  | "full"
-  | "nerd"
-  | "ascii"
-  | "custom";
+  "default" | "minimal" | "compact" | "full" | "nerd" | "ascii" | "custom";
 
 export type StatusLineSegmentId =
   | "pi"
