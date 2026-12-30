@@ -20,7 +20,7 @@ not_run() { printf 'NOT RUN: %s\n' "$1" >&2; exit 77; }
 for tool in openshell openshell-gateway; do
   binary=$(type -P "$tool") || not_run "$tool missing from PATH"
   version=$("$binary" --version) || not_run "$tool --version failed"
-  [[ $version == "$tool 0.1.8" ]] || not_run "$tool: expected 0.1.8, got '$version'"
+  [[ $version == "$tool 0.1.10" ]] || not_run "$tool: expected 0.1.10, got '$version'"
 done
 repo=$(pwd -P)
 umask 077

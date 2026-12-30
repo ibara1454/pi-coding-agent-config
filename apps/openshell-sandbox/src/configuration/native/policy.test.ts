@@ -130,6 +130,12 @@ network_middlewares:
     ["policy version is absent", "filesystem_policy: {}"],
     ["policy version exceeds uint32", "version: 4294967296"],
     ["policy version is unsupported", "version: 2"],
+    ["YAML selects Cedar", "version: 1\ncedar_policy: {source: secret}"],
+    ["YAML sets Cedar endpoints", "version: 1\nendpoint_settings: []"],
+    [
+      "YAML sets gateway credential rules",
+      "version: 1\nprovider_credential_rules: {}",
+    ],
     ["filesystem policy is null", "version: 1\nfilesystem_policy: null"],
     ["process policy is null", "version: 1\nprocess: null"],
     ["landlock policy is null", "version: 1\nlandlock: null"],

@@ -1,6 +1,9 @@
 import { describe, expect, test as it } from "bun:test";
 import { fromBinary, toBinary } from "@bufbuild/protobuf";
-import { ProviderProfileSchema } from "@nvidia/openshell-sdk/raw";
+import {
+  ProviderCredentialRefreshStrategy,
+  ProviderProfileSchema,
+} from "@nvidia/openshell-sdk/raw";
 import { decodeNativeProfiles } from "./profiles.ts";
 
 const INVALID_PROFILES = [
@@ -157,6 +160,21 @@ binaries: [/usr/local/bin/node]
       ],
       binaries: [{ path: "/usr/local/bin/node" }],
     });
+  });
+  it("should preserve the GitHub App installation refresh strategy in profile metadata", async () => {
+    const [profile] = await decodeNativeProfiles(
+      `id: github-app
+display_name: GitHub App
+credentials:
+  - name: api_token
+    env_vars: [GITHUB_TOKEN]
+    refresh: {strategy: github_app_installation}
+`,
+      "/profile.yaml",
+    );
+    expect(profile?.credentials[0]?.refresh?.strategy).toBe(
+      ProviderCredentialRefreshStrategy.GITHUB_APP_INSTALLATION,
+    );
   });
   it("should retain stable placeholders and provider file templates through the SDK wire format", async () => {
     const [profile] = await decodeNativeProfiles(

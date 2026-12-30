@@ -9,7 +9,7 @@
 </defs>
 <rect width="1080" height="1000" fill="#ffffff"/>
 <text id="diagram-title" x="30" y="36" class="heading">Where credentials go in the Pi model-Bash integration</text>
-<text x="30" y="64" class="body muted">OpenShell v0.1.8 / local Docker — only model-requested Bash runs in the sandbox.</text>
+<text x="30" y="64" class="body muted">OpenShell v0.1.10 / local Docker — only model-requested Bash runs in the sandbox.</text>
 <rect x="25" y="90" width="420" height="710" rx="18" fill="#eff6ff" stroke="#2563eb" class="box"/>
 <text x="45" y="128" class="title opaque">HOST</text>
 <rect x="505" y="90" width="550" height="710" rx="18" fill="#fffbeb" stroke="#d97706" class="box"/>

@@ -163,6 +163,8 @@ function testEnvironment(): SandboxEnvironment {
         version: 1,
         networkPolicies: {},
         networkMiddlewares: {},
+        providerCredentialRules: {},
+        endpointSettings: [],
       },
     },
   };
