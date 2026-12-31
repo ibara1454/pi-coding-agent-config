@@ -30,9 +30,15 @@
         "publicFiles": ["index.ts", "test/index.helper.ts"]
       },
       {
+        "name": "lsp/assets",
+        "root": "apps/omp-lsp/assets",
+        "patterns": ["**"],
+        "publicFiles": ["index.ts"]
+      },
+      {
         "name": "lsp",
         "root": "apps/omp-lsp",
-        "patterns": ["src/index.ts", "src/assets.ts", "src/assets.test.ts"],
+        "patterns": ["src/index.ts"],
         "autoDiscover": ["src"],
         "publicFiles": ["index.ts", "test/index.helper.ts"]
       },

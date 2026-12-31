@@ -13,7 +13,7 @@
   },
   "files": [
     "dist/index.ts",
-    "assets"
+    "assets/defaults.json"
   ],
   "scripts": {
     "build": "bun build ./src/index.ts --target=node --outfile=./dist/index.ts --external=minimatch --external=vscode-jsonrpc --external=vscode-languageserver-protocol --external=yaml --external=@earendil-works/pi-coding-agent --external=@earendil-works/pi-tui --external=typebox",

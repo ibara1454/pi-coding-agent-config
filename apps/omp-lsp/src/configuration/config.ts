@@ -12,7 +12,7 @@ import path from "node:path";
 import process from "node:process";
 import { Minimatch } from "minimatch";
 import { parseDocument } from "yaml";
-import { DEFAULTS_PATH } from "../assets.ts";
+import { DEFAULTS_PATH } from "../../assets/index.ts";
 import type { LspConfig, LspSettings, ServerConfig } from "../runtime/index.ts";
 
 const LEADING_DOT = /^\./;
