@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import defaults from "../../assets/defaults.json" with { type: "json" };
+import defaults from "./defaults.json" with { type: "json" };
 import { copyBundledPresets } from "./presets.ts";
 
 describe("copyBundledPresets", () => {

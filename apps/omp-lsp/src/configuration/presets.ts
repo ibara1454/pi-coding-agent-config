@@ -1,4 +1,4 @@
-import defaults from "../../assets/defaults.json" with { type: "json" };
+import defaults from "./defaults.json" with { type: "json" };
 
 /**
  * Gives each configuration load its own preset data, including nested settings.
