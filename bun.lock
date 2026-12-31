@@ -59,7 +59,7 @@
       "name": "openshell-sandbox",
       "version": "1.0.0",
       "dependencies": {
-        "@ai-openshell/sdk": "0.1.10",
+        "@ai-openshell/sdk": "0.1.14",
         "@bufbuild/protobuf": "2.17.0",
         "@connectrpc/connect": "2.4.2",
         "yaml": "^2.8.1",
@@ -90,7 +90,7 @@
     "fallow@4.1.0": "patches/fallow@4.1.0.patch",
   },
   "packages": {
-    "@ai-openshell/sdk": ["@ai-openshell/sdk@0.1.10", "", { "dependencies": { "@bufbuild/protobuf": "^2.17.0", "@connectrpc/connect": "^2.3.0", "@connectrpc/connect-node": "^2.3.0" } }, "sha512-ugu1XQAS2rJl9Gy54ubDZQl+AlDCgxAZYVwPfzb+x7ZBw5yAnIj92dizEXduQ5np7FNQJzMdZ5PcCWVA+p6s+Q=="],
+    "@ai-openshell/sdk": ["@ai-openshell/sdk@0.1.14", "", { "dependencies": { "@bufbuild/protobuf": "^2.17.0", "@connectrpc/connect": "^2.3.0", "@connectrpc/connect-node": "^2.3.0" } }, "sha512-I327knxA5rL+0i3PDEgQ794b+7B/rfQsp49XjqGJTWtYMrYd7t/O9fB3Tdk9USRviL1hZ8BOucDIqkfh/ZpeTQ=="],
 
     "@anthropic-ai/sdk": ["@anthropic-ai/sdk@0.129.0", "", { "dependencies": { "json-schema-to-ts": "^3.1.1", "standardwebhooks": "^1.0.0" }, "peerDependencies": { "zod": "^3.25.0 || ^4.0.0" }, "optionalPeers": ["zod"], "bin": { "anthropic-ai-sdk": "bin/cli" } }, "sha512-MH7LB20kNpGLUpPTe2OG5XvL/KhX8HUO9XyBaFjgFk6TLS4Xjt0VPIuMKywe7POKKPslX+QxSlVok9e+8kG5Nw=="],
 
