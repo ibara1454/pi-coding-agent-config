@@ -27,12 +27,13 @@
   },
   "scripts": {
     "build": "turbo run build",
-    "check": "turbo run lint typecheck fallow",
+    "check": "bun run check:boundaries && turbo run lint typecheck fallow",
+    "check:boundaries": "fallow architecture --only-rules boundaries",
     "fallow": "fallow audit",
     "lint": "turbo run lint",
     "lint:fix": "turbo run lint:fix",
     "prepare": "husky || true",
-    "test": "turbo run test",
+    "test": "bun test ./test/boundaries.integration.test.ts && turbo run test",
     "test:stress": "turbo run test:stress",
     "typecheck": "turbo run typecheck"
   },
