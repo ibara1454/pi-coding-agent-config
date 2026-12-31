@@ -17,8 +17,8 @@ This repository contains personal configuration and customized Pi packages for
 ## Terminology
 
 The [shared glossary](GLOSSARY.md) defines **package** and **extension**.
-Each `apps/<name>/` directory is a package; its `src/index.ts` is an extension
-declared by the package's `pi.extensions` manifest.
+Each `apps/<name>/` directory is a package. Pi loads the extension from
+`dist/index.ts`, the bundle built from `src/index.ts` and declared in `pi.extensions`.
 
 Pi's upstream `--extension` / `-e` flag and `extensions` settings key accept
 package directories as well as extension files. These literal names do not make
@@ -77,11 +77,13 @@ before normal model use.
 
 1. Copy or clone the entire repository to local storage and open its root
    directory. Keep `apps/` and `config/pi/` in their existing relative locations.
-2. Install the repository's locked dependencies, **even if Pi is already installed
-   through npm**. Bun installs the direct and transitive versions from `bun.lock`:
+2. Install the locked dependencies and build all extensions, **even if Pi is
+   already installed through npm**. Rebuild after source changes before starting
+   Pi or running `/reload`.
 
    ```sh
    bun install --frozen-lockfile
+   bun run build
    ```
 
 3. Point Pi at the canonical configuration directory:
@@ -121,34 +123,33 @@ symlink nor a `node_modules` symlink inside `config/pi/`.
 Use this option to keep an existing Pi configuration independent of this
 repository.
 
-1. Copy each desired **complete package directory** from `apps/` into your Pi
-   configuration's `extensions/` directory. For example, copy `apps/omp-status-line/` to
-   `~/.pi/agent/extensions/omp-status-line/`. If `PI_CODING_AGENT_DIR` is already set, use
-   its `extensions/` directory instead. Include `package.json`, the entrypoint,
-   supporting source files, and assets; omit generated `node_modules/` directories.
-   For OpenShell, follow the linked prerequisites.
+Run `bun install --frozen-lockfile` and `bun run build` at the repository root
+before copying packages. For OpenShell, follow the linked prerequisites.
+
+1. Copy each desired package into your Pi configuration's `extensions/` directory.
+   For example, copy `apps/omp-status-line/` to
+   `~/.pi/agent/extensions/omp-status-line/`. If `PI_CODING_AGENT_DIR` is already
+   set, use its `extensions/` directory instead. Include `package.json`,
+   `dist/index.ts`, `LICENSE`, and any assets listed in the manifest's `files` field.
+   Omit `node_modules/`.
 2. Open each copied package directory and install its runtime dependencies there:
 
    ```sh
-   bun install --production
+   bun install --production --omit=peer
    ```
+
+   Pi provides the peer dependencies. Installing local copies can create separate
+   instances of host modules.
 
 3. Restart Pi or run `/reload`. Pi automatically discovers these package
    directories; do not copy this repository's settings or its `../../apps` entry
    into your independent configuration.
 
-Copying only `src/index.ts` is insufficient for packages with supporting modules.
-
-For a one-off run from the repository root after installing workspace dependencies:
+For a one-off run from the repository root after building, pass the package directory:
 
 ```sh
-pi -e "$(realpath apps/omp-welcome/src/index.ts)"
+pi -e "$(realpath apps/omp-welcome)"
 ```
-
-Direct file references must use `apps/<package>/src/index.ts`; root `index.ts`
-entrypoints are no longer provided. The tracked
-`../../apps` setting needs no change because Pi discovers each package through
-its `pi.extensions` manifest.
 
 See Pi's [extension documentation](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/extensions.md)
 for other loading options.
@@ -167,6 +168,16 @@ This table highlights the Pi packages in `apps/`.
 | [`omp-welcome`](apps/omp-welcome/README.md) | Renders Pi's startup welcome UI. | `bun test apps/omp-welcome` |
 | [`openshell-sandbox`](apps/openshell-sandbox/README.md) | OpenShell-backed model Bash; user `!`/`!!` remains host-side. | [Platform verification limits](apps/openshell-sandbox/README.md#installation-and-prerequisites) |
 | [`omp-lsp`](apps/omp-lsp/README.md) | Adds semantic navigation, refactoring, diagnostics, and optional formatting through installed language servers. | `bun test apps/omp-lsp` |
+
+## Preparing npm packages
+
+After installing workspace dependencies, run `bun pm pack` from the app directory
+to inspect the tarball before publishing from that same directory. Both packing
+and publishing run `prepack` to rebuild the extension.
+
+Keep the app's `--external` flags in sync with its `dependencies` and
+`peerDependencies`, including packages used by shared code. Declare private
+libraries as `workspace:*` development dependencies and let Bun bundle them.
 
 ## Validation
 

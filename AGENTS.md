@@ -36,14 +36,14 @@ Before editing and before delivery, ask: **Which requested behavior, observed fa
 - Welcome UI: `apps/omp-welcome/src/index.ts` delegates to `src/pi/registration.ts`. `src/discovery/data.ts` handles discovery/settings snapshots; `src/rendering/welcome.ts` renders; `src/pi/resource-inventory.ts` is a deliberately guarded, fail-open private-host compatibility layer.
 - Provider base URL overrides: `apps/provider-base-url-overrides/src/index.ts` delegates to `src/pi/registration.ts`, which validates `PROVIDER_BASE_URL`, wraps effective Pi Providers at `session_start`, routes model base URLs by API type, and delegates original provider behavior; see its scoped README for the mapping.
 - OpenShell sandbox: `apps/openshell-sandbox/src/index.ts` registers fail-closed model Bash; scoped modules own session lifecycle, native configuration, SDK resources, and direct-child gateway cleanup. User Bash remains host-side.
-- Language servers: `apps/omp-lsp/src/index.ts` delegates to `src/pi/registration.ts`; configuration, host processes, runtime, and workspace operations live under `src/{configuration,host,runtime,workspace}`, with bundled server definitions in `assets/defaults.json`.
+- Language servers: `apps/omp-lsp/src/index.ts` delegates to `src/pi/registration.ts`; configuration, host processes, runtime, and workspace operations live under `src/{configuration,host,runtime,workspace}`, with bundled server definitions in `src/configuration/defaults.json`.
 - Agent configuration: `config/pi/settings.json` discovers Pi packages through the upstream `extensions: ["../../apps"]` setting; credentials and runtime state remain ignored beside it. `PI_CODING_AGENT_DIR` must name the canonical configuration directory, not `settings.json` or an unresolved symlink.
 
 ## Key Directories
 
 - `apps/omp-status-line/` — self-contained ESM status-line/editor-chrome Pi package with Bun tests.
 - `apps/omp-welcome/` — self-contained ESM welcome-header Pi package with Bun tests.
-- `apps/provider-base-url-overrides/` — private ESM Pi package with scoped README and Bun tests.
+- `apps/provider-base-url-overrides/` — ESM Pi package with scoped README and Bun tests.
 - `apps/openshell-sandbox/` — OpenShell-backed model Bash with colocated unit and integration tests.
 - `libs/biome-configs/` — custom GritQL rules with colocated Bun integration tests.
 - `config/pi/` — Pi configuration, runtime ignore rules, managed binary metadata, and npm package state.
@@ -51,11 +51,14 @@ Before editing and before delivery, ask: **Which requested behavior, observed fa
 
 ## Development Commands
 
-Run commands from the repository root unless stated otherwise. There is no root build command.
+Run commands from the repository root unless stated otherwise.
 
 ```bash
 # Install every workspace dependency from the root lockfile.
 bun install --frozen-lockfile
+
+# Build Pi extensions before loading them or reloading code changes.
+bun run build
 
 # Run lint and type checking across every workspace.
 bun run check

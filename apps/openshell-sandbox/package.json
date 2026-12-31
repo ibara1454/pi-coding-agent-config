@@ -1,9 +1,27 @@
 {
   "name": "openshell-sandbox",
-  "private": true,
   "version": "1.0.0",
   "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "pi-package"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ibara1454/pi-coding-agent-config.git",
+    "directory": "apps/openshell-sandbox"
+  },
+  "imports": {
+    "#package.json": "./package.json"
+  },
+  "files": [
+    "dist/index.ts",
+    "assets/*.svg",
+    "assets/policy.yaml"
+  ],
   "scripts": {
+    "build": "bun build ./src/index.ts --target=node --outfile=./dist/index.ts --external=@bufbuild/protobuf --external=@connectrpc/connect --external=@ai-openshell/sdk --external=yaml --external=@earendil-works/pi-ai --external=@earendil-works/pi-coding-agent --external=@earendil-works/pi-tui",
+    "prepack": "bun run build",
     "lint": "biome check --error-on-warnings .",
     "lint:fix": "biome check --write --error-on-warnings .",
     "test": "bun test --cwd=../.. ./apps/openshell-sandbox --coverage --coverage-dir=./apps/openshell-sandbox/coverage --only-failures",
@@ -23,7 +41,7 @@
   },
   "pi": {
     "extensions": [
-      "./src/index.ts"
+      "./dist/index.ts"
     ]
   }
 }

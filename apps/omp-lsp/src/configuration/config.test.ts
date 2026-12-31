@@ -3,7 +3,6 @@ import { describe, expect, it, mock, spyOn } from "bun:test";
 import * as fs from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import process from "node:process";
-import { fileURLToPath } from "node:url";
 import type { ServerConfig } from "../runtime/index.ts";
 import {
   isCliLinter,
@@ -19,18 +18,10 @@ const projectConfig = join(cwd, ".pi", "lsp.json");
 const excessivePayloadDepth = 102;
 const excessiveRootEntries = 10_001;
 const pathVariable = "PATH";
-const typescriptDefaultsJson = JSON.stringify({
-  "typescript-native": {
-    command: installed,
-    fileTypes: [".ts"],
-    rootMarkers: [],
-  },
-  "typescript-language-server": {
-    command: installed,
-    fileTypes: [".ts"],
-    rootMarkers: [],
-  },
-});
+const typescriptExecutables = [
+  join(cwd, "node_modules", ".bin", "tsc"),
+  join(cwd, "node_modules", ".bin", "typescript-language-server"),
+];
 
 const filesystem: {
   access: (file: string) => Promise<void>;
@@ -57,13 +48,14 @@ const filesystem: {
 /**
  * Replaces configuration reads and executable probes with an in-memory fixture.
  * @param override - Optional JSON document installed as the visible project layer.
- * @param options - Planned project-file metadata, open failures, and close observation.
+ * @param options - Installed executables, project-file metadata, open failures, and close observation.
  * @returns Mutable path-to-text entries for additional configuration layers; missing paths report ENOENT.
  * @example fixture().set("/agent/settings.json", '{"lsp":{"enabled":false}}') adds agent settings.
  */
 function fixture(
   override?: unknown,
   options: {
+    executables?: readonly string[];
     regular?: boolean;
     size?: number;
     openError?: unknown;
@@ -75,32 +67,33 @@ function fixture(
     fileTypes: [".ts"],
     rootMarkers: ["package.json"],
   };
-  const files = new Map([
-    [
-      fileURLToPath(new URL("../../assets/defaults.json", import.meta.url)),
-      JSON.stringify({
-        available: { ...preset, command: installed },
-        optional: { ...preset, command: "/missing/language-server" },
-      }),
-    ],
-  ]);
+  const executables = options.executables ?? [installed];
+  const files = new Map<string, string>();
+  files.set(
+    join(agentDir, ".lsp.json"),
+    JSON.stringify({
+      available: { ...preset, command: installed },
+      optional: { ...preset, command: "/missing/language-server" },
+    }),
+  );
   if (override !== undefined) {
     files.set(projectConfig, JSON.stringify(override));
   }
   const missing = () =>
     Object.assign(new Error("Not found"), { code: "ENOENT" });
+  spyOn(filesystem, "opendir").mockResolvedValue([]);
   spyOn(filesystem, "access").mockImplementation((file) => {
     if (
       file !== cwd &&
       file !== join(cwd, "package.json") &&
-      file !== installed
+      !executables.includes(file)
     ) {
       return Promise.reject(missing());
     }
     return Promise.resolve();
   });
   spyOn(filesystem, "stat").mockImplementation((file) => {
-    if (file !== installed) {
+    if (!executables.includes(file)) {
       return Promise.reject(missing());
     }
     return Promise.resolve({ isFile: () => true });
@@ -527,26 +520,24 @@ describe("loadLspConfig", () => {
     },
   );
 
-  it.each([
-    // biome-ignore lint/plugin/biome-configs/use-undefined: Deliberately reject a null bundled server map.
-    ["the bundled map is missing", null, "must contain a server map"],
-    [
-      "a bundled entry is not an object",
-      // biome-ignore lint/plugin/biome-configs/use-undefined: Deliberately reject a null bundled server entry.
-      { broken: null },
-      "Invalid bundled LSP preset broken",
-    ],
-  ] as const)(
-    "should fail visibly when %s",
-    async (_condition, defaults, warning) => {
-      const files = fixture();
-      files.set(
-        fileURLToPath(new URL("../../assets/defaults.json", import.meta.url)),
-        JSON.stringify(defaults),
-      );
-      await expect(loadLspConfig(cwd, agentDir, true)).rejects.toThrow(warning);
-    },
-  );
+  it("should use the bundled TypeScript arguments after removing an override", async () => {
+    const files = fixture({
+      servers: { "typescript-language-server": { args: ["--custom"] } },
+    });
+    const overridden = await loadLspConfig(cwd, agentDir, true);
+    expect(
+      overridden.servers.find(
+        (server) => server.name === "typescript-language-server",
+      )?.args,
+    ).toEqual(["--custom"]);
+    files.delete(projectConfig);
+    const reloaded = await loadLspConfig(cwd, agentDir, true);
+    expect(
+      reloaded.servers.find(
+        (server) => server.name === "typescript-language-server",
+      )?.args,
+    ).toEqual(["--stdio"]);
+  });
 
   it.each([
     ["a literal marker is missing", ["missing.json"], [], false],
@@ -582,9 +573,9 @@ describe("loadLspConfig", () => {
     );
     spyOn(filesystem, "opendir").mockResolvedValue(directory);
     const config = await loadLspConfig(cwd, agentDir, true);
-    expect(config.warnings).toEqual([
-      expect.stringContaining("root-marker discovery exceeded 10000"),
-    ]);
+    expect(config.warnings).toContain(
+      `available: root-marker discovery exceeded 10000 entries in ${cwd}`,
+    );
     expect(
       config.servers.find((item) => item.name === "available")?.resolvedCommand,
     ).toBeUndefined();
@@ -596,10 +587,8 @@ describe("loadLspConfig", () => {
       new Error("marker access failed"),
     );
     const config = await loadLspConfig(cwd, agentDir, true);
-    expect(config.warnings).toEqual([
-      "available: marker access failed",
-      "optional: marker access failed",
-    ]);
+    expect(config.warnings).toContain("available: marker access failed");
+    expect(config.warnings).toContain("optional: marker access failed");
     expect(access).not.toHaveBeenCalledWith(installed, expect.anything());
     expect(filesystem.stat).not.toHaveBeenCalled();
   });
@@ -631,11 +620,7 @@ describe("loadLspConfig", () => {
   ] as const)(
     "should choose the verified TypeScript server when %s",
     async (_condition, legacy, selected) => {
-      const files = fixture();
-      files.set(
-        fileURLToPath(new URL("../../assets/defaults.json", import.meta.url)),
-        typescriptDefaultsJson,
-      );
+      const files = fixture(undefined, { executables: typescriptExecutables });
       spyOn(fs, "realpath").mockResolvedValue("/packages/native/bin/tsgo");
       files.set(
         "/packages/native/package.json",
@@ -650,34 +635,30 @@ describe("loadLspConfig", () => {
       );
       const config = await loadLspConfig(cwd, agentDir, true);
       expect(config.warnings).toEqual([]);
-      expect(config.servers.map((item) => item.name)).toEqual([selected]);
+      expect(
+        serversForFile(config, join(cwd, "example.ts")).map(
+          (item) => item.name,
+        ),
+      ).toEqual([selected]);
     },
   );
 
   it("should retain the conventional TypeScript server when candidate manifests do not identify native TypeScript", async () => {
-    const files = fixture();
-    files.set(
-      fileURLToPath(new URL("../../assets/defaults.json", import.meta.url)),
-      typescriptDefaultsJson,
-    );
+    const files = fixture(undefined, { executables: typescriptExecutables });
     spyOn(fs, "realpath").mockResolvedValue("/packages/not-bin/tsgo");
     files.set(
-      "/typescript/package.json",
+      join(cwd, "node_modules", "typescript", "package.json"),
       JSON.stringify({ name: "unrelated" }),
     );
     const config = await loadLspConfig(cwd, agentDir, true);
     expect(config.warnings).toEqual([]);
-    expect(config.servers.map((item) => item.name)).toEqual([
-      "typescript-language-server",
-    ]);
+    expect(
+      serversForFile(config, join(cwd, "example.ts")).map((item) => item.name),
+    ).toEqual(["typescript-language-server"]);
   });
 
   it("should report native selection failure and retain the conventional TypeScript server when realpath fails", async () => {
-    const files = fixture();
-    files.set(
-      fileURLToPath(new URL("../../assets/defaults.json", import.meta.url)),
-      typescriptDefaultsJson,
-    );
+    fixture(undefined, { executables: typescriptExecutables });
     spyOn(fs, "realpath").mockRejectedValue(new Error("symlink unavailable"));
     const config = await loadLspConfig(cwd, agentDir, true);
     expect(config.warnings).toEqual([
@@ -685,9 +666,9 @@ describe("loadLspConfig", () => {
         "TypeScript server selection: symlink unavailable",
       ),
     ]);
-    expect(config.servers.map((item) => item.name)).toEqual([
-      "typescript-language-server",
-    ]);
+    expect(
+      serversForFile(config, join(cwd, "example.ts")).map((item) => item.name),
+    ).toEqual(["typescript-language-server"]);
   });
 });
 

@@ -1,9 +1,22 @@
 {
   "name": "omp-welcome",
-  "private": true,
   "version": "1.0.0",
   "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "pi-package"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ibara1454/pi-coding-agent-config.git",
+    "directory": "apps/omp-welcome"
+  },
+  "files": [
+    "dist/index.ts"
+  ],
   "scripts": {
+    "build": "bun build ./src/index.ts --target=node --outfile=./dist/index.ts --external=semver --external=@earendil-works/pi-coding-agent",
+    "prepack": "bun run build",
     "lint": "biome check --error-on-warnings .",
     "lint:fix": "biome check --write --error-on-warnings .",
     "test": "bun test --cwd=../.. ./apps/omp-welcome --coverage --coverage-dir=./apps/omp-welcome/coverage --only-failures",
@@ -21,7 +34,7 @@
   },
   "pi": {
     "extensions": [
-      "./src/index.ts"
+      "./dist/index.ts"
     ]
   }
 }

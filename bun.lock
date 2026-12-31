@@ -21,14 +21,17 @@
       "version": "1.0.0",
       "dependencies": {
         "minimatch": "11.0.1",
-        "typebox": "1.4.13",
         "vscode-jsonrpc": "10.0.0",
         "vscode-languageserver-protocol": "3.18.7",
         "yaml": "^2.9.1",
       },
+      "devDependencies": {
+        "typebox": "1.4.13",
+      },
       "peerDependencies": {
         "@earendil-works/pi-coding-agent": "^1.5.0",
         "@earendil-works/pi-tui": "^1.5.0",
+        "typebox": "*",
       },
     },
     "apps/omp-status-line": {

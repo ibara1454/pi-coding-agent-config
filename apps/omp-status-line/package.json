@@ -1,9 +1,22 @@
 {
   "name": "pi-extension-omp-status-line",
-  "private": true,
   "version": "1.0.0",
   "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "pi-package"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ibara1454/pi-coding-agent-config.git",
+    "directory": "apps/omp-status-line"
+  },
+  "files": [
+    "dist/index.ts"
+  ],
   "scripts": {
+    "build": "bun build ./src/index.ts --target=node --outfile=./dist/index.ts --external=@earendil-works/pi-coding-agent --external=@earendil-works/pi-tui",
+    "prepack": "bun run build",
     "lint": "biome check --error-on-warnings .",
     "lint:fix": "biome check --write --error-on-warnings .",
     "test": "bun test --cwd=../.. ./apps/omp-status-line --coverage --coverage-dir=./apps/omp-status-line/coverage --only-failures",
@@ -16,7 +29,7 @@
   },
   "pi": {
     "extensions": [
-      "./src/index.ts"
+      "./dist/index.ts"
     ]
   }
 }

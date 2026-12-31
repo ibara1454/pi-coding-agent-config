@@ -8,7 +8,7 @@
     }
   ],
   "files": {
-    "includes": ["**", "!**/.turbo", "!**/node_modules"],
+    "includes": ["**", "!**/.turbo", "!**/dist", "!**/node_modules"],
     "ignoreUnknown": true
   },
   "formatter": {

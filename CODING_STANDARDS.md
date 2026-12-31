@@ -32,7 +32,7 @@ function hasExpired(expiresAt: number): boolean {
 
 ### Pi extension entry points
 
-**Files:** `apps/*/src/index.ts` (Pi-host-loaded extension entry points declared in each package's `package.json`).
+**Files:** `apps/*/src/index.ts` (extension factories bundled into `dist/index.ts` for Pi).
 
 - Pi-host-loaded package entries default-export only the declared extension factory and do not re-export implementation helpers.
 
@@ -74,13 +74,13 @@ function hasExpired(expiresAt: number): boolean {
 
 **Files:** `package.json`, `bun.lock`, `bunfig.toml`, `turbo.jsonc`, `apps/*/package.json`, `libs/*/package.json`.
 
-- `bun run test` dispatches the workspace `test` tasks through Turborepo. There is no root build command.
+- `bun run test` dispatches the workspace `test` tasks through Turborepo. Run `bun run build` before loading Pi packages from source or reloading changes.
 
 ### Pi package manifests
 
 **Files:** `apps/*/package.json`.
 
-- Pi packages are private ESM packages with extension entry points declared in their local `package.json` files.
+- Pi packages are ESM packages that declare `./dist/index.ts` in `pi.extensions` and include the bundle and any assets in `files`.
 
 ## Package-specific guidance
 

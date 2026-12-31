@@ -13,6 +13,10 @@
     "tsconfig.base.json"
   ],
   "tasks": {
+    "build": {
+      // Rebuild when imported workspace library code changes.
+      "cache": false
+    },
     "//#fallow": {
       // The same files can pass or fail against different Git history.
       "cache": false

@@ -167,7 +167,7 @@ async function loadSandboxSelection(
     : {};
   const selected = {
     policyPath: fileURLToPath(
-      new URL("../../assets/policy.yaml", import.meta.url),
+      new URL("./assets/policy.yaml", import.meta.resolve("#package.json")),
     ),
     profilePaths: [],
     providers: [],
