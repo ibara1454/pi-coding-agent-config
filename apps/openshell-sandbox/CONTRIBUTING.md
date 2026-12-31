@@ -8,6 +8,7 @@ For installation and use, see the [package README](README.md).
 openshell-sandbox/
 |-- adr/                       # Architecture decisions
 |-- assets/
+|   |-- index.ts               # Bundled policy path
 |   |-- agent-in-sandbox.svg   # Documented agent-in-sandbox usage
 |   |-- architecture.svg       # Pi host-agent usage
 |   `-- policy.yaml            # Native policy

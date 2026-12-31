@@ -172,7 +172,7 @@ This table highlights the Pi packages in `apps/`.
 
 After installing workspace dependencies, run `bun pm pack` from the app directory
 to inspect the tarball before publishing from that same directory. Both packing
-and publishing run `prepack`, which cleans `dist/` and rebuilds the extension.
+and publishing run `prepack` to rebuild the extension.
 
 Keep the app's `--external` flags in sync with its `dependencies` and
 `peerDependencies`, including packages used by shared code. Declare private

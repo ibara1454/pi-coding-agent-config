@@ -16,7 +16,7 @@
   ],
   "scripts": {
     "build": "bun build ./src/index.ts --target=node --outfile=./dist/index.ts --external=@earendil-works/pi-coding-agent --external=@earendil-works/pi-tui",
-    "prepack": "rimraf dist && bun run build",
+    "prepack": "bun run build",
     "lint": "biome check --error-on-warnings .",
     "lint:fix": "biome check --write --error-on-warnings .",
     "test": "bun test --cwd=../.. ./apps/omp-status-line --coverage --coverage-dir=./apps/omp-status-line/coverage --only-failures",

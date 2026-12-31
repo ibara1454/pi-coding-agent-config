@@ -1,6 +1,6 @@
 import { isAbsolute, join, resolve } from "node:path";
 import type { ProviderProfile, SandboxPolicy } from "@ai-openshell/sdk/raw";
-import { DEFAULT_POLICY_PATH } from "../assets.ts";
+import { DEFAULT_POLICY_PATH } from "../../assets/index.ts";
 import { decodeNativePolicy, decodeNativeProfiles } from "./native/index.ts";
 import {
   normalizeProviders,
