@@ -3,7 +3,6 @@ import { describe, expect, it, mock, spyOn } from "bun:test";
 import * as fs from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import process from "node:process";
-import { fileURLToPath } from "node:url";
 import type { ServerConfig } from "../runtime/index.ts";
 import {
   isCliLinter,
@@ -11,6 +10,8 @@ import {
   resolveCommand,
   serversForFile,
 } from "./config.ts";
+// biome-ignore lint/performance/noNamespaceImport: Restore the bundled preset source after each test.
+import * as presets from "./presets.ts";
 
 const cwd = "/project";
 const agentDir = "/agent";
@@ -19,7 +20,7 @@ const projectConfig = join(cwd, ".pi", "lsp.json");
 const excessivePayloadDepth = 102;
 const excessiveRootEntries = 10_001;
 const pathVariable = "PATH";
-const typescriptDefaultsJson = JSON.stringify({
+const typescriptDefaults = {
   "typescript-native": {
     command: installed,
     fileTypes: [".ts"],
@@ -30,7 +31,7 @@ const typescriptDefaultsJson = JSON.stringify({
     fileTypes: [".ts"],
     rootMarkers: [],
   },
-});
+};
 
 const filesystem: {
   access: (file: string) => Promise<void>;
@@ -57,13 +58,14 @@ const filesystem: {
 /**
  * Replaces configuration reads and executable probes with an in-memory fixture.
  * @param override - Optional JSON document installed as the visible project layer.
- * @param options - Planned project-file metadata, open failures, and close observation.
+ * @param options - Bundled presets, project-file metadata, open failures, and close observation.
  * @returns Mutable path-to-text entries for additional configuration layers; missing paths report ENOENT.
  * @example fixture().set("/agent/settings.json", '{"lsp":{"enabled":false}}') adds agent settings.
  */
 function fixture(
   override?: unknown,
   options: {
+    defaults?: unknown;
     regular?: boolean;
     size?: number;
     openError?: unknown;
@@ -75,15 +77,14 @@ function fixture(
     fileTypes: [".ts"],
     rootMarkers: ["package.json"],
   };
-  const files = new Map([
-    [
-      fileURLToPath(new URL("../../assets/defaults.json", import.meta.url)),
-      JSON.stringify({
-        available: { ...preset, command: installed },
-        optional: { ...preset, command: "/missing/language-server" },
-      }),
-    ],
-  ]);
+  const {
+    defaults = {
+      available: { ...preset, command: installed },
+      optional: { ...preset, command: "/missing/language-server" },
+    },
+  } = options;
+  spyOn(presets, "copyBundledPresets").mockReturnValue(defaults);
+  const files = new Map<string, string>();
   if (override !== undefined) {
     files.set(projectConfig, JSON.stringify(override));
   }
@@ -539,11 +540,7 @@ describe("loadLspConfig", () => {
   ] as const)(
     "should fail visibly when %s",
     async (_condition, defaults, warning) => {
-      const files = fixture();
-      files.set(
-        fileURLToPath(new URL("../../assets/defaults.json", import.meta.url)),
-        JSON.stringify(defaults),
-      );
+      fixture(undefined, { defaults });
       await expect(loadLspConfig(cwd, agentDir, true)).rejects.toThrow(warning);
     },
   );
@@ -631,11 +628,7 @@ describe("loadLspConfig", () => {
   ] as const)(
     "should choose the verified TypeScript server when %s",
     async (_condition, legacy, selected) => {
-      const files = fixture();
-      files.set(
-        fileURLToPath(new URL("../../assets/defaults.json", import.meta.url)),
-        typescriptDefaultsJson,
-      );
+      const files = fixture(undefined, { defaults: typescriptDefaults });
       spyOn(fs, "realpath").mockResolvedValue("/packages/native/bin/tsgo");
       files.set(
         "/packages/native/package.json",
@@ -655,11 +648,7 @@ describe("loadLspConfig", () => {
   );
 
   it("should retain the conventional TypeScript server when candidate manifests do not identify native TypeScript", async () => {
-    const files = fixture();
-    files.set(
-      fileURLToPath(new URL("../../assets/defaults.json", import.meta.url)),
-      typescriptDefaultsJson,
-    );
+    const files = fixture(undefined, { defaults: typescriptDefaults });
     spyOn(fs, "realpath").mockResolvedValue("/packages/not-bin/tsgo");
     files.set(
       "/typescript/package.json",
@@ -673,11 +662,7 @@ describe("loadLspConfig", () => {
   });
 
   it("should report native selection failure and retain the conventional TypeScript server when realpath fails", async () => {
-    const files = fixture();
-    files.set(
-      fileURLToPath(new URL("../../assets/defaults.json", import.meta.url)),
-      typescriptDefaultsJson,
-    );
+    fixture(undefined, { defaults: typescriptDefaults });
     spyOn(fs, "realpath").mockRejectedValue(new Error("symlink unavailable"));
     const config = await loadLspConfig(cwd, agentDir, true);
     expect(config.warnings).toEqual([

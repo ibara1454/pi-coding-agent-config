@@ -4,7 +4,6 @@
   "boundaries": {
     "zones": [
       // apps/openshell-sandbox/
-      // ├── assets/                → sandbox/assets
       // └── src/
       //     ├── index.ts           → sandbox
       //     ├── configuration/     → sandbox/configuration
@@ -17,23 +16,11 @@
       //     ├── runtime/           → sandbox/runtime
       //     └── workspace/         → sandbox/workspace
       {
-        "name": "sandbox/assets",
-        "root": "apps/openshell-sandbox/assets",
-        "patterns": ["**"],
-        "publicFiles": ["index.ts"]
-      },
-      {
         "name": "sandbox",
         "root": "apps/openshell-sandbox",
         "patterns": ["src/index.ts"],
         "autoDiscover": ["src"],
         "publicFiles": ["index.ts", "test/index.helper.ts"]
-      },
-      {
-        "name": "lsp/assets",
-        "root": "apps/omp-lsp/assets",
-        "patterns": ["**"],
-        "publicFiles": ["index.ts"]
       },
       {
         "name": "lsp",

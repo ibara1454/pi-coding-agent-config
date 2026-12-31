@@ -11,6 +11,9 @@
     "url": "git+https://github.com/ibara1454/pi-coding-agent-config.git",
     "directory": "apps/openshell-sandbox"
   },
+  "imports": {
+    "#package.json": "./package.json"
+  },
   "files": [
     "dist/index.ts",
     "assets/*.svg",

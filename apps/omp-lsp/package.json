@@ -12,8 +12,7 @@
     "directory": "apps/omp-lsp"
   },
   "files": [
-    "dist/index.ts",
-    "assets/defaults.json"
+    "dist/index.ts"
   ],
   "scripts": {
     "build": "bun build ./src/index.ts --target=node --outfile=./dist/index.ts --external=minimatch --external=vscode-jsonrpc --external=vscode-languageserver-protocol --external=yaml --external=@earendil-works/pi-coding-agent --external=@earendil-works/pi-tui --external=typebox",

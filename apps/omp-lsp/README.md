@@ -20,11 +20,11 @@ For a one-off run after building:
 pi -e "$(realpath apps/omp-lsp)"
 ```
 
-To use the package independently, copy the built `apps/omp-lsp/` directory into your Pi configuration's `extensions/` directory, omitting `node_modules/`. Keep `dist/index.ts`, `assets/defaults.json`, `package.json`, and `LICENSE`. Run `bun install --production --omit=peer` inside the copied package, then restart Pi or run `/reload`.
+To use the package independently, copy the built `apps/omp-lsp/` directory into your Pi configuration's `extensions/` directory, omitting `node_modules/`. Keep `dist/index.ts`, `package.json`, and `LICENSE`. Run `bun install --production --omit=peer` inside the copied package, then restart Pi or run `/reload`.
 
 ### Supported languages and servers to install
 
-Install the language servers your projects need separately. Project-local binaries, including `node_modules/.bin` and common virtual-environment directories, and `PATH` are searched. The tables below cover all 55 bundled presets in [assets/defaults.json](./assets/defaults.json); that file defines their exact file types and project-root markers.
+Install the language servers your projects need separately. Project-local binaries, including `node_modules/.bin` and common virtual-environment directories, and `PATH` are searched. The tables below cover all 55 bundled presets in [assets/defaults.json](https://github.com/ibara1454/pi-coding-agent-config/blob/main/apps/omp-lsp/assets/defaults.json); that file defines their exact file types and project-root markers.
 
 Install only what you need. Multiple entries for one language are alternatives, not a requirement to install every server. The preset names in parentheses identify entries you can customize or disable in [server definitions](#server-definitions).
 
@@ -246,7 +246,7 @@ Then inspect configured and missing servers:
 
 Overrides do not install executables. Install the required servers separately, or override their `command` field to point to an installed executable.
 
-New named definitions specify `command`, `args`, `fileTypes`, and `rootMarkers`. Optional `env`, `settings`, `initOptions`, `languageId`, and `extensionToLanguage` configure the server further. See [assets/defaults.json](./assets/defaults.json) for complete examples.
+New named definitions specify `command`, `args`, `fileTypes`, and `rootMarkers`. Optional `env`, `settings`, `initOptions`, `languageId`, and `extensionToLanguage` configure the server further. See [assets/defaults.json](https://github.com/ibara1454/pi-coding-agent-config/blob/main/apps/omp-lsp/assets/defaults.json) for complete examples.
 
 ## Runtime boundaries
 

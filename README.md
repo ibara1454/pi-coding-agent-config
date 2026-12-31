@@ -130,7 +130,8 @@ before copying packages. For OpenShell, follow the linked prerequisites.
    For example, copy `apps/omp-status-line/` to
    `~/.pi/agent/extensions/omp-status-line/`. If `PI_CODING_AGENT_DIR` is already
    set, use its `extensions/` directory instead. Include `package.json`,
-   `dist/index.ts`, `LICENSE`, and any `assets/` directory. Omit `node_modules/`.
+   `dist/index.ts`, `LICENSE`, and any assets listed in the manifest's `files` field.
+   Omit `node_modules/`.
 2. Open each copied package directory and install its runtime dependencies there:
 
    ```sh

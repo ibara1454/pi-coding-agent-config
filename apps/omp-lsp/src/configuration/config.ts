@@ -12,8 +12,8 @@ import path from "node:path";
 import process from "node:process";
 import { Minimatch } from "minimatch";
 import { parseDocument } from "yaml";
-import { DEFAULTS_PATH } from "../../assets/index.ts";
 import type { LspConfig, LspSettings, ServerConfig } from "../runtime/index.ts";
+import { copyBundledPresets } from "./presets.ts";
 
 const LEADING_DOT = /^\./;
 
@@ -733,7 +733,7 @@ async function selectTypeScriptServers(
  * @param trusted - Permits reading project configuration; agent layers are always read.
  * @returns Owned server definitions, launcher overrides, settings, and ordered warnings.
  * Caller owns subsequent executable discovery and final server selection.
- * @throws If bundled defaults cannot be read or contain an invalid server definition.
+ * @throws If the bundled server map or a preset is invalid.
  * @example With trusted false, only bundled defaults and agent configuration are read.
  */
 async function readLspConfigLayers(
@@ -753,7 +753,7 @@ async function readLspConfigLayers(
   const settingsOverrides: Partial<LspSettings>[] = [];
   const merged = new Map<string, ServerConfig>();
   const customizedLaunchers = new Set<string>();
-  const defaults = await readConfig(DEFAULTS_PATH);
+  const defaults = copyBundledPresets();
   if (!record(defaults)) {
     throw new Error("LSP bundled defaults must contain a server map");
   }
@@ -803,7 +803,7 @@ async function readLspConfigLayers(
  * @param trusted - Permits reading project configuration and resolving project executables.
  * @returns Effective servers, settings, and configuration warnings.
  * Settings are constructed from the permitted layers without modifying earlier values.
- * @throws If bundled configuration is invalid or cannot be read.
+ * @throws If bundled configuration is invalid.
  * @example loadLspConfig("/project", "/agent", false) does not read /project/.pi.
  */
 export async function loadLspConfig(
