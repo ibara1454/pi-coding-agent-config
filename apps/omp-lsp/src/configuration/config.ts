@@ -13,7 +13,7 @@ import process from "node:process";
 import { Minimatch } from "minimatch";
 import { parseDocument } from "yaml";
 import type { LspConfig, LspSettings, ServerConfig } from "../runtime/index.ts";
-import { copyBundledPresets } from "./presets.ts";
+import defaults from "./defaults.json" with { type: "json" };
 
 const LEADING_DOT = /^\./;
 
@@ -731,7 +731,7 @@ async function selectTypeScriptServers(
  * @param cwd - Resolved project directory used to normalize server definitions.
  * @param agentDir - Agent configuration directory, loaded before project overrides.
  * @param trusted - Permits reading project configuration; agent layers are always read.
- * @returns Owned server definitions, launcher overrides, settings, and ordered warnings.
+ * @returns Normalized server definitions, launcher overrides, settings, and ordered warnings.
  * Caller owns subsequent executable discovery and final server selection.
  * @throws If the bundled server map or a preset is invalid.
  * @example With trusted false, only bundled defaults and agent configuration are read.
@@ -753,7 +753,6 @@ async function readLspConfigLayers(
   const settingsOverrides: Partial<LspSettings>[] = [];
   const merged = new Map<string, ServerConfig>();
   const customizedLaunchers = new Set<string>();
-  const defaults = copyBundledPresets();
   if (!record(defaults)) {
     throw new Error("LSP bundled defaults must contain a server map");
   }
