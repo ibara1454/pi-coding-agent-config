@@ -8,7 +8,20 @@ describe("checkBoundaries", () => {
   it("should enforce Fallow public entries and app placement on an isolated tree", async () => {
     const root = await mkdtemp(join(tmpdir(), "app-boundaries-"));
     try {
-      const app = join(root, "apps/omp-lsp");
+      const policy = {
+        boundaries: {
+          zones: [
+            {
+              name: "fixture",
+              root: "apps/demo",
+              autoDiscover: ["src"],
+              publicFiles: ["index.ts", "test/index.helper.ts"],
+            },
+          ],
+        },
+      };
+      await Bun.write(join(root, ".fallowrc.jsonc"), JSON.stringify(policy));
+      const app = join(root, "apps/demo");
       const entry = join(app, "src/pi/index.ts");
       await Bun.write(join(app, "dist/index.ts"), "export {};");
       await Bun.write(join(app, "src/configuration/defaults.json"), "{}");
@@ -28,7 +41,18 @@ describe("checkBoundaries", () => {
         join(app, "src/pi/index.test.ts"),
         'import "../configuration/test/index.helper.ts";',
       );
-      await Bun.write(entry, 'import "../configuration/index.ts";');
+      await Bun.write(join(app, "src/build/index.ts"), "export {};");
+      await Bun.write(join(app, "src/dist/index.ts"), "export {};");
+      await Bun.write(
+        entry,
+        `
+        import "../configuration/index.ts";
+        import "../build/index.ts";
+        import "../dist/index.ts";
+        const schema = { require(value: string) { return value.length; } };
+        schema.require("../configuration/defaults.json");
+      `,
+      );
       expect(checkBoundaries(root)).toBe(0);
 
       await Bun.write(entry, 'import "../configuration/config.ts";');
