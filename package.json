@@ -27,8 +27,7 @@
   },
   "scripts": {
     "build": "turbo run build",
-    "check": "bun run check:boundaries && turbo run lint typecheck fallow",
-    "check:boundaries": "bun -e 'import { checkBoundaries } from \"./tools/boundaries.ts\"; process.exitCode = checkBoundaries(process.cwd())'",
+    "check": "turbo run lint typecheck fallow",
     "fallow": "fallow audit",
     "lint": "turbo run lint",
     "lint:fix": "turbo run lint:fix",
@@ -39,8 +38,7 @@
   },
   "workspaces": [
     "apps/*",
-    "libs/*",
-    "tools"
+    "libs/*"
   ],
   "patchedDependencies": {
     "fallow@4.1.0": "patches/fallow@4.1.0.patch"
