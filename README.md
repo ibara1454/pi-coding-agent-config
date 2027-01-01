@@ -35,7 +35,7 @@ The range declares compatibility; it does not guarantee every 1.x release was te
 Versions outside it are unsupported. Avoid `@latest` and independent Pi upgrades;
 recheck the pin when updating this repository.
 
-Install [Bun](https://bun.com/docs/installation) **1.4.4**, matching the root
+Install [Bun](https://bun.com/docs/installation) **1.5.0**, matching the root
 `packageManager`, for either option.
 
 #### Option 1: Bun-only Pi
