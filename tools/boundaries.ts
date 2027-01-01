@@ -1,48 +1,74 @@
-import { writeSync } from "node:fs";
-import { posix } from "node:path";
+import fs from "node:fs";
+import { join, posix } from "node:path";
 import process from "node:process";
-import { Glob, file as openFile, Transpiler } from "bun";
-
-const typescript = new Transpiler({ loader: "ts" });
-const tsx = new Transpiler({ loader: "tsx" });
+import { Glob, spawnSync } from "bun";
+import { preProcessFile } from "typescript";
 
 /**
- * Checks placement even in directories Fallow skips and confines relative JSON
- * imports to the importing module. Fallow owns TypeScript public entries.
- * @param file - Repository-relative app TypeScript path with forward slashes.
- * @param source - TypeScript text to scan for literal imports.
- * @returns Diagnostics for the file, empty on success.
- * @throws If Bun cannot scan the source.
+ * Checks paths omitted from Fallow's graph, including literal type dependencies.
+ * @param file - App TypeScript path relative to the repository.
+ * @param source - Source text for the file.
+ * @returns Placement and private import diagnostics.
  * @example scan("apps/demo/build/a.ts", "") returns ["apps/demo/build/a.ts belongs under src/"].
  */
-export function scan(file: string, source: string): string[] {
+function scan(file: string, source: string): string[] {
   const [, app, folder, owner] = file.split("/");
   if (folder !== "src") {
     return [`${file} belongs under src/`];
   }
-  const parser = file.endsWith(".tsx") ? tsx : typescript;
   const diagnostics: string[] = [];
-  for (const { path } of parser.scanImports(source)) {
-    if (!(path.startsWith(".") && path.endsWith(".json"))) {
+  for (const { fileName } of preProcessFile(source, true, true).importedFiles) {
+    if (!fileName.startsWith(".")) {
       continue;
     }
-    const target = posix.join(posix.dirname(file), path);
-    if (!target.startsWith(`apps/${app}/src/${owner}/`)) {
-      diagnostics.push(`${file} imports private JSON ${path}`);
+    const target = posix.join(posix.dirname(file), fileName);
+    if (target.startsWith(`apps/${app}/src/${owner}/`)) {
+      continue;
+    }
+    if (
+      target.endsWith(".json") ||
+      target.includes("/build/") ||
+      target.includes("/dist/")
+    ) {
+      diagnostics.push(`${file} imports private file ${fileName}`);
     }
   }
   return diagnostics;
 }
 
-if (import.meta.main) {
+/**
+ * Checks app files and runs the full Fallow boundary gate with repository policy.
+ * @param root - Absolute project directory to analyze.
+ * @returns Zero on success, one for app violations, or Fallow's exit status.
+ * @throws If files cannot be read or Fallow cannot start.
+ * @example checkBoundaries(process.cwd()) prints violations and returns 1 for misplaced app files.
+ */
+export function checkBoundaries(root: string): number {
   const files = new Glob("apps/*/**/*.{ts,tsx,mts,cts}");
-  for (const file of files.scanSync({ dot: true })) {
+  const diagnostics: string[] = [];
+  for (const file of files.scanSync({ cwd: root, dot: true })) {
     if (file.includes("/node_modules/") || file.split("/")[2] === "dist") {
       continue;
     }
-    for (const message of scan(file, await openFile(file).text())) {
-      writeSync(process.stderr.fd, `${message}\n`);
-      process.exitCode = 1;
-    }
+    diagnostics.push(...scan(file, fs.readFileSync(join(root, file), "utf8")));
   }
+  if (diagnostics.length > 0) {
+    fs.writeSync(process.stderr.fd, `${diagnostics.join("\n")}\n`);
+    return 1;
+  }
+  return (
+    spawnSync(
+      [
+        join(import.meta.dir, "../node_modules/.bin/fallow"),
+        "architecture",
+        "--only-rules",
+        "boundaries",
+        "--root",
+        root,
+        "--config",
+        join(import.meta.dir, "../.fallowrc.jsonc"),
+      ],
+      { stdout: "inherit", stderr: "inherit" },
+    ).exitCode ?? 1
+  );
 }

@@ -1,36 +1,44 @@
-import { expect, it } from "bun:test";
+import { describe, expect, it } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import process from "node:process";
+import { checkBoundaries } from "./boundaries.ts";
 
-it("should report app violations across packages while skipping generated output", async () => {
-  const root = await mkdtemp(join(tmpdir(), "app-boundaries-"));
-  try {
-    await Bun.write(join(root, "apps/one/dist/index.ts"), "export {};");
-    await Bun.write(join(root, "apps/one/build/settings.ts"), "export {};");
-    await Bun.write(
-      join(root, "apps/one/src/pi/index.ts"),
-      'import "../../build/settings.ts";',
-    );
-    await Bun.write(
-      join(root, "apps/two/src/configuration/defaults.json"),
-      "{}",
-    );
-    await Bun.write(
-      join(root, "apps/two/src/pi/index.ts"),
-      'import data from "../configuration/defaults.json" with { type: "json" };',
-    );
-    const result = Bun.spawnSync(
-      [process.execPath, join(import.meta.dir, "boundaries.ts")],
-      { cwd: root },
-    );
-    expect(result.exitCode).toBe(1);
-    expect(result.stderr.toString().trim().split("\n").sort()).toEqual([
-      "apps/one/build/settings.ts belongs under src/",
-      "apps/two/src/pi/index.ts imports private JSON ../configuration/defaults.json",
-    ]);
-  } finally {
-    await rm(root, { recursive: true, force: true });
-  }
+describe("checkBoundaries", () => {
+  it("should enforce Fallow public entries and app placement on an isolated tree", async () => {
+    const root = await mkdtemp(join(tmpdir(), "app-boundaries-"));
+    try {
+      const app = join(root, "apps/omp-lsp");
+      const entry = join(app, "src/pi/index.ts");
+      await Bun.write(join(app, "dist/index.ts"), "export {};");
+      await Bun.write(join(app, "src/configuration/defaults.json"), "{}");
+      await Bun.write(
+        join(app, "src/configuration/config.ts"),
+        'import defaults from "./defaults.json" with { type: "json" };',
+      );
+      await Bun.write(
+        join(app, "src/configuration/index.ts"),
+        'import "./config.ts"; import "node:path";',
+      );
+      await Bun.write(
+        join(app, "src/configuration/test/index.helper.ts"),
+        "export {};",
+      );
+      await Bun.write(
+        join(app, "src/pi/index.test.ts"),
+        'import "../configuration/test/index.helper.ts";',
+      );
+      await Bun.write(entry, 'import "../configuration/index.ts";');
+      expect(checkBoundaries(root)).toBe(0);
+
+      await Bun.write(entry, 'import "../configuration/config.ts";');
+      expect(checkBoundaries(root)).toBe(1);
+
+      await Bun.write(entry, 'import "../configuration/index.ts";');
+      await Bun.write(join(app, "build/settings.ts"), "export {};");
+      expect(checkBoundaries(root)).toBe(1);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
 });

@@ -1,34 +1,44 @@
-import { describe, expect, it } from "bun:test";
-import { scan } from "./boundaries.ts";
+import { afterEach, describe, expect, it, mock, spyOn } from "bun:test";
+import fs from "node:fs";
+import { Glob } from "bun";
+import { checkBoundaries } from "./boundaries.ts";
 
-describe("scan", () => {
-  it("should reject TypeScript outside the source tree", () => {
-    expect(scan("apps/demo/build/settings.ts", "")).toEqual([
-      "apps/demo/build/settings.ts belongs under src/",
-    ]);
-  });
+describe("checkBoundaries", () => {
+  afterEach(() => mock.restore());
 
-  it("should reject private JSON imported with an attribute", () => {
-    expect(
-      scan(
-        "apps/demo/src/pi/index.ts",
-        'import data from "../configuration/defaults.json" with { type: "json" };',
-      ),
-    ).toEqual([
-      "apps/demo/src/pi/index.ts imports private JSON ../configuration/defaults.json",
-    ]);
-  });
-
-  it("should allow same-module JSON and public entries", () => {
-    expect(
-      scan(
-        "apps/demo/src/pi/nested/view.ts",
-        `
-      import data from "../defaults.json" with { type: "json" };
-      import "../../configuration/index.ts";
-      import "../../configuration/test/index.helper.ts";
-    `,
-      ),
-    ).toEqual([]);
-  });
+  it.each([
+    [
+      'import defaults from "../configuration/defaults.json" with { type: "json" };',
+      "../configuration/defaults.json",
+    ],
+    [
+      'import type defaults from "../configuration/defaults.json"; export type Probe = typeof defaults;',
+      "../configuration/defaults.json",
+    ],
+    [
+      'type Probe = Partial<typeof import("../configuration/defaults.json")>;',
+      "../configuration/defaults.json",
+    ],
+    [
+      'import "../configuration/build/private.ts";',
+      "../configuration/build/private.ts",
+    ],
+    [
+      'import "../configuration/dist/private.ts";',
+      "../configuration/dist/private.ts",
+    ],
+  ])(
+    "should reject a private dependency when the source contains %s",
+    (source, target) => {
+      const path = "apps/demo/src/pi/probe.test.ts";
+      spyOn(Glob.prototype, "scanSync").mockReturnValue([path].values());
+      spyOn(fs, "readFileSync").mockReturnValue(source);
+      const output = spyOn(fs, "writeSync").mockReturnValue(0);
+      expect(checkBoundaries("/demo")).toBe(1);
+      expect(output).toHaveBeenCalledWith(
+        2,
+        `${path} imports private file ${target}\n`,
+      );
+    },
+  );
 });

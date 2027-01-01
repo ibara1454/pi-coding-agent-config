@@ -28,18 +28,19 @@
   "scripts": {
     "build": "turbo run build",
     "check": "bun run check:boundaries && turbo run lint typecheck fallow",
-    "check:boundaries": "bun tools/boundaries.ts && fallow architecture --only-rules boundaries",
+    "check:boundaries": "bun -e 'import { checkBoundaries } from \"./tools/boundaries.ts\"; process.exitCode = checkBoundaries(process.cwd())'",
     "fallow": "fallow audit",
     "lint": "turbo run lint",
     "lint:fix": "turbo run lint:fix",
     "prepare": "husky || true",
-    "test": "bun test ./tools && turbo run test",
+    "test": "turbo run test",
     "test:stress": "turbo run test:stress",
     "typecheck": "turbo run typecheck"
   },
   "workspaces": [
     "apps/*",
-    "libs/*"
+    "libs/*",
+    "tools"
   ],
   "patchedDependencies": {
     "fallow@4.1.0": "patches/fallow@4.1.0.patch"
