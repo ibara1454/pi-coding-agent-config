@@ -51,6 +51,7 @@
         "publicFiles": ["index.ts", "test/index.helper.ts"]
       },
       { "name": "libs", "autoDiscover": ["libs"] },
+      { "name": "tools", "patterns": ["tools/**"] },
       { "name": "test", "patterns": ["test/**"] }
     ],
     "coverage": {
