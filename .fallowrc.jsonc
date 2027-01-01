@@ -135,10 +135,10 @@
         "publicFiles": ["index.ts", "test/index.helper.ts"]
       },
       {
-        "name": "libs",
-        "root": "libs",
-        "autoDiscover": ["."],
-        "publicFiles": ["src/index.ts", "index.ts"]
+        "name": "libs/biome-configs",
+        "root": "libs/biome-configs",
+        "patterns": ["**/*"],
+        "publicFiles": ["biome-manifest.json"]
       },
       {
         "name": "test",
@@ -153,7 +153,7 @@
         "from": "sandbox",
         "allow": [
           "sandbox",
-          "libs",
+          "libs/biome-configs",
           "sandbox/configuration",
           "sandbox/diagnostics",
           "sandbox/gateway",
@@ -169,7 +169,7 @@
         "from": "lsp",
         "allow": [
           "lsp",
-          "libs",
+          "libs/biome-configs",
           "lsp/configuration",
           "lsp/host",
           "lsp/pi",
@@ -181,7 +181,7 @@
         "from": "status-line",
         "allow": [
           "status-line",
-          "libs",
+          "libs/biome-configs",
           "status-line/context",
           "status-line/git",
           "status-line/pi",
@@ -193,7 +193,7 @@
         "from": "welcome",
         "allow": [
           "welcome",
-          "libs",
+          "libs/biome-configs",
           "welcome/discovery",
           "welcome/pi",
           "welcome/rendering"
@@ -203,14 +203,14 @@
         "from": "provider-overrides",
         "allow": [
           "provider-overrides",
-          "libs",
+          "libs/biome-configs",
           "provider-overrides/pi"
         ]
       },
       {
         "from": "sandbox/configuration",
         "allow": [
-          "sandbox", "libs", "sandbox/diagnostics", "sandbox/gateway", "sandbox/host",
+          "sandbox", "libs/biome-configs", "sandbox/diagnostics", "sandbox/gateway", "sandbox/host",
           "sandbox/image", "sandbox/pi", "sandbox/providers", "sandbox/runtime",
           "sandbox/workspace",
           "sandbox/configuration/native", "sandbox/configuration/validation"
@@ -219,7 +219,7 @@
       {
         "from": "sandbox/configuration/native",
         "allow": [
-          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics",
           "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
           "sandbox/providers", "sandbox/runtime", "sandbox/workspace",
           "sandbox/configuration/validation"
@@ -228,7 +228,7 @@
       {
         "from": "sandbox/configuration/validation",
         "allow": [
-          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics",
           "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
           "sandbox/providers", "sandbox/runtime", "sandbox/workspace",
           "sandbox/configuration/native"
@@ -237,7 +237,7 @@
       {
         "from": "sandbox/diagnostics",
         "allow": [
-          "sandbox", "libs", "sandbox/configuration", "sandbox/gateway", "sandbox/host",
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/gateway", "sandbox/host",
           "sandbox/image", "sandbox/pi", "sandbox/providers", "sandbox/runtime",
           "sandbox/workspace"
         ]
@@ -245,7 +245,7 @@
       {
         "from": "sandbox/gateway",
         "allow": [
-          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics", "sandbox/host",
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics", "sandbox/host",
           "sandbox/image", "sandbox/pi", "sandbox/providers", "sandbox/runtime",
           "sandbox/workspace"
         ]
@@ -253,7 +253,7 @@
       {
         "from": "sandbox/host",
         "allow": [
-          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics",
           "sandbox/gateway", "sandbox/image", "sandbox/pi", "sandbox/providers",
           "sandbox/runtime", "sandbox/workspace"
         ]
@@ -261,7 +261,7 @@
       {
         "from": "sandbox/image",
         "allow": [
-          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics",
           "sandbox/gateway", "sandbox/host", "sandbox/pi", "sandbox/providers",
           "sandbox/runtime", "sandbox/workspace"
         ]
@@ -269,7 +269,7 @@
       {
         "from": "sandbox/pi",
         "allow": [
-          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics",
           "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/providers",
           "sandbox/runtime", "sandbox/workspace",
           "sandbox/pi/commands", "sandbox/pi/session"
@@ -278,7 +278,7 @@
       {
         "from": "sandbox/pi/commands",
         "allow": [
-          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics",
           "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
           "sandbox/providers", "sandbox/runtime", "sandbox/workspace",
           "sandbox/pi/session"
@@ -287,7 +287,7 @@
       {
         "from": "sandbox/pi/session",
         "allow": [
-          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics",
           "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
           "sandbox/providers", "sandbox/runtime", "sandbox/workspace",
           "sandbox/pi/commands"
@@ -296,7 +296,7 @@
       {
         "from": "sandbox/providers",
         "allow": [
-          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics",
           "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi", "sandbox/runtime",
           "sandbox/workspace"
         ]
@@ -304,7 +304,7 @@
       {
         "from": "sandbox/runtime",
         "allow": [
-          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics",
           "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
           "sandbox/providers", "sandbox/workspace",
           "sandbox/runtime/execution", "sandbox/runtime/work", "sandbox/runtime/generation"
@@ -313,7 +313,7 @@
       {
         "from": "sandbox/runtime/execution",
         "allow": [
-          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics",
           "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
           "sandbox/providers", "sandbox/runtime", "sandbox/workspace",
           "sandbox/runtime/work", "sandbox/runtime/generation"
@@ -322,7 +322,7 @@
       {
         "from": "sandbox/runtime/generation",
         "allow": [
-          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics",
           "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
           "sandbox/providers", "sandbox/runtime", "sandbox/workspace",
           "sandbox/runtime/work", "sandbox/runtime/execution"
@@ -331,7 +331,7 @@
       {
         "from": "sandbox/runtime/work",
         "allow": [
-          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics",
           "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
           "sandbox/providers", "sandbox/runtime", "sandbox/workspace",
           "sandbox/runtime/execution", "sandbox/runtime/generation"
@@ -340,13 +340,12 @@
       {
         "from": "sandbox/workspace",
         "allow": [
-          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics",
           "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
           "sandbox/providers", "sandbox/runtime"
         ]
       },
-      // As with app modules, register sibling libraries explicitly for public imports.
-      { "from": "libs", "allow": ["libs/biome-configs"] },
+      { "from": "libs/biome-configs", "allow": [] },
       { "from": "test", "allow": [] }
     ],
     "coverage": {
