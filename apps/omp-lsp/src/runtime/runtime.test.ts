@@ -50,6 +50,22 @@ const resources: Array<{
 }> = [];
 
 /**
+ * Await RPC work before matching because Bun 1.4.4 can stall in .rejects with pending timers.
+ * @param pending - Operation expected to reject.
+ * @returns The rejection reason.
+ * @throws If the operation fulfills.
+ * @example expect(await rejection(request)).toMatchObject({ code: -32_602 });
+ */
+async function rejection(pending: Promise<unknown>): Promise<unknown> {
+  try {
+    await pending;
+  } catch (error) {
+    return error;
+  }
+  throw new Error("Expected the operation to reject");
+}
+
+/**
  * Holds the next matching timeout so a test can advance one deadline without sleeping.
  * Other timers remain real; the inert held handle is ignored by clearTimeout.
  * @param delay - Exact timeout delay in milliseconds to intercept once.
@@ -262,7 +278,9 @@ describe("StdioLanguageServerPool.get", () => {
     async (_condition, result, error) => {
       const server = fixture();
       server.peer.onRequest<unknown, unknown>("initialize", () => result);
-      await expect(server.pool.get(server.config)).rejects.toThrow(error);
+      expect(await rejection(server.pool.get(server.config))).toMatchObject({
+        message: expect.stringContaining(error),
+      });
       expect(server.pool.clients()).toEqual([]);
       expect(server.stop).toHaveBeenCalledTimes(1);
       expect(server.child.listenerCount("error")).toBe(0);
@@ -635,21 +653,23 @@ describe("LanguageServer.capabilities", () => {
     await server.peer.sendRequest("client/registerCapability", {
       registrations: [{ id: "hover", method: "textDocument/hover" }],
     });
-    await expect(
+    const registrationError = await rejection(
       server.peer.sendRequest("client/registerCapability", {
         registrations: [
           { id: "symbol", method: "workspace/symbol" },
           { id: "invalid", method: "textDocument/hover", registerOptions: [] },
         ],
       }),
-    ).rejects.toMatchObject({ code: -32_602 });
+    );
+    expect(registrationError).toMatchObject({ code: -32_602 });
     expect(client.capabilities.workspaceSymbolProvider).toBeUndefined();
-    await expect(
+    const unregistrationError = await rejection(
       server.peer.sendRequest("client/unregisterCapability", {
         // biome-ignore lint/plugin/biome-configs/use-undefined: This malformed peer entry tests rejection of external null.
         unregistrations: [{ id: "hover" }, null],
       }),
-    ).rejects.toMatchObject({ code: -32_602 });
+    );
+    expect(unregistrationError).toMatchObject({ code: -32_602 });
     expect(client.capabilities.hoverProvider).toEqual({});
     await server.peer.sendRequest("client/unregisterCapability", {
       unregistrations: [{ id: "hover" }],
@@ -685,15 +705,17 @@ describe("LanguageServer.request", () => {
       // biome-ignore lint/plugin/biome-configs/use-undefined: An inherited configuration key is unavailable and must serialize as null.
       null,
     ]);
-    await expect(
+    const itemError = await rejection(
       // biome-ignore lint/plugin/biome-configs/use-undefined: This malformed peer item tests rejection of external null.
       server.peer.sendRequest("workspace/configuration", { items: [null] }),
-    ).rejects.toMatchObject({ code: -32_602 });
-    await expect(
+    );
+    expect(itemError).toMatchObject({ code: -32_602 });
+    const sectionError = await rejection(
       server.peer.sendRequest("workspace/configuration", {
         items: [{ section: 42 }],
       }),
-    ).rejects.toMatchObject({ code: -32_602 });
+    );
+    expect(sectionError).toMatchObject({ code: -32_602 });
   });
 
   it("should report invalid edits and handler failures without applying malformed peer requests", async () => {
@@ -718,9 +740,10 @@ describe("LanguageServer.request", () => {
       await server.peer.sendRequest<unknown>("workspace/applyEdit", { edit }),
     ).toEqual({ applied: false, failureReason: "edit transaction refused" });
     expect(apply).toHaveBeenCalledWith(edit, client);
-    await expect(
+    const methodError = await rejection(
       server.peer.sendRequest("unrecognized/clientMethod"),
-    ).rejects.toMatchObject({ code: -32_601 });
+    );
+    expect(methodError).toMatchObject({ code: -32_601 });
     expect(
       await server.peer.sendRequest<unknown>("window/showDocument", {}),
     ).toEqual({
