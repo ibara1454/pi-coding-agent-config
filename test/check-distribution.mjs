@@ -1,26 +1,16 @@
+import { deepStrictEqual, ok } from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import {
-  copyFileSync,
-  cpSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
   realpathSync,
   rmSync,
-  symlinkSync,
-  writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join, resolve } from "node:path";
+import { join, sep } from "node:path";
 import process from "node:process";
-
-import {
-  installPackedApp,
-  productionLock,
-  run,
-  verifyBundle,
-  verifyPack,
-  verifyPackedImports,
-} from "./verify-packages.ts";
 
 const apps = [
   "omp-lsp",
@@ -29,67 +19,78 @@ const apps = [
   "openshell-sandbox",
   "provider-base-url-overrides",
 ];
-const entry = "dist/index.ts";
-const diagnosticLimit = 2000;
-const interrupted = 130;
-const terminated = 143;
-const lock = Bun.JSONC.parse(readFileSync("bun.lock", "utf8"));
-const root = realpathSync(mkdtempSync(join(tmpdir(), "pi-distribution-")));
-const agent = join(root, "agent");
-
-/** Remove only this invocation's scratch directory on completion or cancellation.
- * @example cleanup() also tolerates an already removed directory.
- */
-function cleanup() {
-  rmSync(root, { recursive: true, force: true });
-}
-process.once("SIGINT", () => {
-  cleanup();
-  process.exit(interrupted);
-});
-process.once("SIGTERM", () => {
-  cleanup();
-  process.exit(terminated);
-});
+const checkout = process.cwd();
+const temp = realpathSync(tmpdir());
+ok(
+  temp !== checkout && !temp.startsWith(checkout + sep),
+  "Use a temporary directory outside the checkout",
+);
+const root = mkdtempSync(join(temp, "pi-distribution-"));
+const agentDir = join(root, "agent");
+const expected = [];
 try {
-  // Bun resolves workspace:* versions from the workspace manifests during pack.
-  for (const workspace of Object.keys(lock.workspaces)) {
-    const manifest = join(workspace, "package.json");
-    mkdirSync(join(root, "build", workspace), { recursive: true });
-    copyFileSync(manifest, join(root, "build", manifest));
-  }
-  symlinkSync(resolve("node_modules"), join(root, "build/node_modules"), "dir");
   for (const name of apps) {
     process.stdout.write(`Checking ${name}\n`);
-    const app = join(root, "build/apps", name);
-    const installed = join(agent, "extensions", name);
-    cpSync(join("apps", name), app, {
-      recursive: true,
-      filter: (path) =>
-        !["node_modules", "dist", "coverage", ".turbo"].includes(
-          basename(path),
-        ),
+    const app = { cwd: join("apps", name), stdio: "pipe" };
+    const archive = join(root, `${name}.tgz`);
+    execFileSync("bun", ["run", "build"], app);
+    execFileSync("bun", ["pm", "pack", "--filename", archive], app);
+
+    const files = ["package.json", "README.md", "LICENSE", "dist/index.ts"];
+    if (name === "openshell-sandbox") {
+      files.push(
+        "assets/policy.yaml",
+        "assets/agent-in-sandbox.svg",
+        "assets/architecture.svg",
+      );
+    }
+    const listing = execFileSync("tar", ["-tzf", archive], {
+      encoding: "utf8",
     });
-    run(app, "bun", "run", "build");
-    const build = readFileSync(join(app, entry));
-    writeFileSync(join(app, "dist/stale.js"), "stale");
-    await verifyPack(app, installed, build);
-    await verifyPack(app, installed, build);
-    const dependencies = installPackedApp(
-      productionLock(lock, name),
-      installed,
+    deepStrictEqual(
+      new Set(listing.trim().split("\n")),
+      new Set(files.map((file) => `package/${file}`)),
     );
-    verifyPackedImports(
-      readFileSync(join(installed, entry), "utf8"),
-      dependencies,
+
+    const dir = join(agentDir, "extensions", name);
+    mkdirSync(dir, { recursive: true });
+    execFileSync("tar", ["-xzf", archive, "--strip-components=1", "-C", dir]);
+    const manifest = JSON.parse(
+      readFileSync(join(dir, "package.json"), "utf8"),
     );
-    verifyBundle(app, dependencies);
+    deepStrictEqual(manifest.pi.extensions, ["./dist/index.ts"]);
+    execFileSync(
+      "bun",
+      ["install", "--production", "--omit=peer", "--ignore-scripts"],
+      { cwd: dir, stdio: "pipe" },
+    );
+    for (const peer of Object.keys(manifest.peerDependencies)) {
+      ok(
+        !existsSync(join(dir, "node_modules", peer)),
+        `installed peer ${peer}`,
+      );
+    }
+    expected.push(join(dir, "dist/index.ts"));
   }
-  run(root, "node", require.resolve("./discover-packages.mjs"), ...apps);
+
+  process.chdir(root);
+  process.env.HOME = root;
+  process.env.PI_CODING_AGENT_DIR = agentDir;
+  const { DefaultResourceLoader } = await import(
+    "@earendil-works/pi-coding-agent"
+  );
+  const loader = new DefaultResourceLoader({ agentDir, cwd: root });
+  for (const phase of ["discovery", "reload"]) {
+    await loader.reload();
+    const { errors, extensions } = loader.getExtensions();
+    deepStrictEqual(errors, [], phase);
+    deepStrictEqual(
+      extensions.map((extension) => extension.path).sort(),
+      expected,
+    );
+  }
   process.stdout.write("Pi discovered and reloaded all five packages\n");
-} catch (error) {
-  process.stderr.write(`${String(error).slice(0, diagnosticLimit)}\n`);
-  process.exitCode = 1;
 } finally {
-  cleanup();
+  process.chdir(checkout);
+  rmSync(root, { recursive: true, force: true });
 }

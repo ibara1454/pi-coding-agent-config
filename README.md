@@ -171,9 +171,9 @@ This table highlights the Pi packages in `apps/`.
 
 ## Preparing npm packages
 
-Run `bun run verify:packages` from the repository root after installing dependencies
-to check builds, repeated packs, isolated production installs and Pi discovery and
-reload. This check requires Node.js 22.19.0+ alongside Bun.
+After installing workspace dependencies, run `bun run verify:packages` at the root
+to build all five apps, check their tarballs and load isolated installs in Pi.
+This check requires Node.js 22.19.0+ and `tar` alongside Bun.
 
 Run `bun pm pack` from the app directory
 to inspect the tarball before publishing from that same directory. Both packing

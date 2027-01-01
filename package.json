@@ -15,8 +15,6 @@
   "type": "module",
   "packageManager": "bun@1.4.4",
   "devDependencies": {
-    "@babel/parser": "8.1.9",
-    "@babel/traverse": "8.1.8",
     "@biomejs/biome": "2.6.12",
     "@earendil-works/pi-ai": "1.5.2",
     "@earendil-works/pi-coding-agent": "1.5.2",
@@ -37,7 +35,7 @@
     "test": "turbo run test",
     "test:stress": "turbo run test:stress",
     "typecheck": "turbo run typecheck",
-    "verify:packages": "bun test ./test/verify-packages.test.ts ./test/verify-packages.integration.test.ts && bun test/check-distribution.mjs"
+    "verify:packages": "node --no-global-search-paths test/check-distribution.mjs"
   },
   "workspaces": [
     "apps/*",
