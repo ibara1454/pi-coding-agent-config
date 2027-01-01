@@ -15,8 +15,6 @@ Before editing and before delivery, ask: **Which requested behavior, observed fa
 - For implementation and interface review, use [repo-design](.agents/skills/repo-design/SKILL.md). For test design and review, use [repo-testing](.agents/skills/repo-testing/SKILL.md).
 - For code review, apply the file-scoped rules in [CODING_STANDARDS.md](CODING_STANDARDS.md).
 - For formatting, follow [.editorconfig](.editorconfig). For linting, [biome.jsonc](biome.jsonc) is authoritative. See [lint policy](docs/lint-policy.md) for rationale and [libs/biome-configs/](libs/biome-configs/) for custom GritQL rules and colocated Bun integration tests.
-- Manage issues and specs in this repository’s GitHub Issues through `gh` using the [issue workflow](docs/agents/issue-tracker.md). For triage, use the [five canonical labels](docs/agents/triage-labels.md).
-- For shared and package-specific terminology, context discovery, domain documentation conventions, and ADR locations, see [domain docs](docs/agents/domain.md).
 
 ## Architecture & Data Flow
 
@@ -40,3 +38,29 @@ bun run test   # Run all workspace tests.
 ```
 
 For one workspace, pass its path to `bun test`, e.g. `bun test apps/openshell-sandbox` for its colocated unit and integration tests.
+
+## Important Files
+
+- `README.md` — repository purpose and root setup entry point.
+- `package.json` and `bun.lock` — root workspace manifest and dependency lockfile.
+- `config/pi/settings.json` — tracked, non-secret Pi defaults, package sources, and resource paths.
+- `apps/omp-status-line/src/index.ts` — status-line integration entry point.
+- `apps/omp-welcome/src/index.ts` — welcome integration entry point.
+- `apps/openshell-sandbox/src/index.ts` — OpenShell sandbox Pi factory.
+- `apps/provider-base-url-overrides/src/index.ts` — provider base URL override integration entry point.
+- `apps/omp-lsp/src/index.ts` — language-server integration entry point.
+- `.gitignore` and `config/pi/.gitignore` — exclude dependencies, credentials, local Pi state, sessions, and generated binaries.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in this repository’s GitHub Issues through `gh`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Use the default five canonical triage labels. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+For shared package/extension terminology, package-specific vocabulary, context discovery, and ADR locations, see `docs/agents/domain.md`.
