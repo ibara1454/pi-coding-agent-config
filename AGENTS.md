@@ -1,26 +1,6 @@
 # Repository Guidelines
 
-## Project Overview
-
-This repository is a personal [Pi Coding Agent](https://github.com/earendil-works/pi) configuration organized as a Bun workspace monorepo. `apps/` contains self-contained Pi packages with TypeScript extension entry points; `libs/` contains shared libraries and development tooling. `config/pi/` contains the non-workspace Pi configuration; its tracked `settings.json` loads `../../apps`. The root `package.json` and `bun.lock` manage workspace dependencies. Pi controls extension discovery and lifecycle. Follow the placement constraints and installation options in `README.md`.
-
-## Rules and Guidance
-
-```text
-.
-|-- CODING_STANDARDS.md        # File-scoped standards for code review agents
-|-- .editorconfig              # Formatting settings
-|-- biome.jsonc                # Authoritative lint configuration
-|-- .agents/skills/
-|   |-- repo-design/SKILL.md   # Implementation and interface review rules
-|   `-- repo-testing/SKILL.md  # Test design and review rules
-`-- docs/
-    |-- lint-policy.md         # Lint decisions and rationale
-    `-- agents/
-        |-- issue-tracker.md   # Issue workflow
-        |-- triage-labels.md   # Triage labels
-        `-- domain.md          # Domain documentation conventions
-```
+This personal [Pi Coding Agent](https://github.com/earendil-works/pi) configuration uses a Bun workspace. `apps/` contains self-contained ESM Pi packages with TypeScript entry points. `libs/` holds shared libraries and development tooling. Pi controls extension discovery and lifecycle. See [README.md](README.md) for placement constraints and installation options.
 
 ## Minimal-change gate
 
@@ -30,6 +10,12 @@ Before editing and before delivery, ask: **Which requested behavior, observed fa
 - Preserve existing error protections. Add a catch, error boundary, fallback, retry, or recovery path only when the task or existing contract requires specific failure handling. An operation merely being fallible is not sufficient; otherwise, let errors propagate.
 - Never remove security checks, trust-boundary validation, or data-loss protection to reduce scope.
 
+## Rules and Guidance
+
+- For implementation and interface review, use [repo-design](.agents/skills/repo-design/SKILL.md). For test design and review, use [repo-testing](.agents/skills/repo-testing/SKILL.md).
+- For code review, apply the file-scoped rules in [CODING_STANDARDS.md](CODING_STANDARDS.md).
+- For formatting, follow [.editorconfig](.editorconfig). For linting, [biome.jsonc](biome.jsonc) is authoritative. See [lint policy](docs/lint-policy.md) for rationale and [libs/biome-configs/](libs/biome-configs/) for custom GritQL rules and colocated Bun integration tests.
+
 ## Architecture & Data Flow
 
 - Status line: `apps/omp-status-line/src/index.ts` delegates to `src/pi/registration.ts`, which reads settings, aggregates session/context/git state, and wraps the editor and footer. Context, Git, and declarative rendering modules live under `src/{context,git,rendering}`.
@@ -37,42 +23,21 @@ Before editing and before delivery, ask: **Which requested behavior, observed fa
 - Provider base URL overrides: `apps/provider-base-url-overrides/src/index.ts` delegates to `src/pi/registration.ts`, which validates `PROVIDER_BASE_URL`, wraps effective Pi Providers at `session_start`, routes model base URLs by API type, and delegates original provider behavior; see its scoped README for the mapping.
 - OpenShell sandbox: `apps/openshell-sandbox/src/index.ts` registers fail-closed model Bash; scoped modules own session lifecycle, native configuration, SDK resources, and direct-child gateway cleanup. User Bash remains host-side.
 - Language servers: `apps/omp-lsp/src/index.ts` delegates to `src/pi/registration.ts`; configuration, host processes, runtime, and workspace operations live under `src/{configuration,host,runtime,workspace}`, with bundled server definitions in `src/configuration/defaults.json`.
-- Agent configuration: `config/pi/settings.json` discovers Pi packages through the upstream `extensions: ["../../apps"]` setting; credentials and runtime state remain ignored beside it. `PI_CODING_AGENT_DIR` must name the canonical configuration directory, not `settings.json` or an unresolved symlink.
-
-## Key Directories
-
-- `apps/omp-status-line/` — self-contained ESM status-line/editor-chrome Pi package with Bun tests.
-- `apps/omp-welcome/` — self-contained ESM welcome-header Pi package with Bun tests.
-- `apps/provider-base-url-overrides/` — ESM Pi package with scoped README and Bun tests.
-- `apps/openshell-sandbox/` — OpenShell-backed model Bash with colocated unit and integration tests.
-- `libs/biome-configs/` — custom GritQL rules with colocated Bun integration tests.
-- `config/pi/` — Pi configuration, runtime ignore rules, managed binary metadata, and npm package state.
-- `package.json` and `bun.lock` — authoritative Bun workspace definition and dependency lock.
+- Agent configuration: Outside the workspace packages, `config/pi/settings.json` tracks non-secret defaults, package sources, and resource paths. Pi discovers packages through `extensions: ["../../apps"]`. `PI_CODING_AGENT_DIR` must name the canonical configuration directory, not `settings.json` or an unresolved symlink.
+- Local state: See [bin/README.md](config/pi/bin/README.md) for managed binaries and [npm/](config/pi/npm/) for npm package state. Keep dependencies, credentials, sessions, local Pi state, and generated binaries excluded via [.gitignore](.gitignore) and [config/pi/.gitignore](config/pi/.gitignore).
 
 ## Development Commands
 
-Run commands from the repository root unless stated otherwise.
+Run from the repository root. `package.json` defines the workspaces and `bun.lock` pins their dependencies.
 
 ```bash
-# Install every workspace dependency from the root lockfile.
 bun install --frozen-lockfile
-
-# Build Pi extensions before loading them or reloading code changes.
-bun run build
-
-# Run lint and type checking across every workspace.
-bun run check
-
-# Run every workspace's tests.
-bun run test
-
-# Run one workspace's tests.
-bun test apps/provider-base-url-overrides
-bun test apps/omp-status-line
-bun test apps/omp-welcome
-bun test apps/openshell-sandbox
-bun test libs/biome-configs
+bun run build  # Build extensions before loading or reloading them.
+bun run check  # Run lint, type checking, and Fallow.
+bun run test   # Run all workspace tests.
 ```
+
+For one workspace, pass its path to `bun test`, e.g. `bun test apps/openshell-sandbox` for its colocated unit and integration tests.
 
 ## Important Files
 

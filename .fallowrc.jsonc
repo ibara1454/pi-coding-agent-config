@@ -3,25 +3,6 @@
   "ignorePatterns": ["config/pi/**"],
   "boundaries": {
     "zones": [
-      // apps/openshell-sandbox/
-      // └── src/
-      //     ├── index.ts           → sandbox
-      //     ├── configuration/     → sandbox/configuration
-      //     ├── diagnostics/       → sandbox/diagnostics
-      //     ├── gateway/           → sandbox/gateway
-      //     ├── host/              → sandbox/host
-      //     ├── image/             → sandbox/image
-      //     ├── pi/                → sandbox/pi
-      //     ├── providers/         → sandbox/providers
-      //     ├── runtime/           → sandbox/runtime
-      //     └── workspace/         → sandbox/workspace
-      {
-        "name": "sandbox",
-        "root": "apps/openshell-sandbox",
-        "patterns": ["src/index.ts"],
-        "autoDiscover": ["src"],
-        "publicFiles": ["index.ts", "test/index.helper.ts"]
-      },
       {
         "name": "lsp",
         "root": "apps/omp-lsp",
@@ -43,6 +24,109 @@
         "autoDiscover": ["src"],
         "publicFiles": ["index.ts", "test/index.helper.ts"]
       },
+      // Fallow uses the first matching zone. Keep parent patterns separate from nested modules.
+      {
+        "name": "sandbox",
+        "root": "apps/openshell-sandbox",
+        "patterns": ["src/index.ts"],
+        "publicFiles": ["src/index.ts"]
+      },
+      {
+        "name": "sandbox/configuration",
+        "root": "apps/openshell-sandbox/src/configuration",
+        "patterns": ["*.ts", "test/**"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
+      },
+      {
+        "name": "sandbox/configuration/native",
+        "root": "apps/openshell-sandbox/src/configuration/native",
+        "patterns": ["**/*"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
+      },
+      {
+        "name": "sandbox/configuration/validation",
+        "root": "apps/openshell-sandbox/src/configuration/validation",
+        "patterns": ["**/*"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
+      },
+      {
+        "name": "sandbox/diagnostics",
+        "root": "apps/openshell-sandbox/src/diagnostics",
+        "patterns": ["**/*"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
+      },
+      {
+        "name": "sandbox/gateway",
+        "root": "apps/openshell-sandbox/src/gateway",
+        "patterns": ["**/*"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
+      },
+      {
+        "name": "sandbox/host",
+        "root": "apps/openshell-sandbox/src/host",
+        "patterns": ["**/*"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
+      },
+      {
+        "name": "sandbox/image",
+        "root": "apps/openshell-sandbox/src/image",
+        "patterns": ["**/*"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
+      },
+      {
+        "name": "sandbox/pi",
+        "root": "apps/openshell-sandbox/src/pi",
+        "patterns": ["*.ts", "test/**"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
+      },
+      {
+        "name": "sandbox/pi/commands",
+        "root": "apps/openshell-sandbox/src/pi/commands",
+        "patterns": ["**/*"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
+      },
+      {
+        "name": "sandbox/pi/session",
+        "root": "apps/openshell-sandbox/src/pi/session",
+        "patterns": ["**/*"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
+      },
+      {
+        "name": "sandbox/providers",
+        "root": "apps/openshell-sandbox/src/providers",
+        "patterns": ["**/*"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
+      },
+      {
+        "name": "sandbox/runtime",
+        "root": "apps/openshell-sandbox/src/runtime",
+        "patterns": ["*.ts", "test/**"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
+      },
+      {
+        "name": "sandbox/runtime/execution",
+        "root": "apps/openshell-sandbox/src/runtime/execution",
+        "patterns": ["**/*"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
+      },
+      {
+        "name": "sandbox/runtime/generation",
+        "root": "apps/openshell-sandbox/src/runtime/generation",
+        "patterns": ["**/*"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
+      },
+      {
+        "name": "sandbox/runtime/work",
+        "root": "apps/openshell-sandbox/src/runtime/work",
+        "patterns": ["**/*"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
+      },
+      {
+        "name": "sandbox/workspace",
+        "root": "apps/openshell-sandbox/src/workspace",
+        "patterns": ["**/*"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
+      },
       {
         "name": "provider-overrides",
         "root": "apps/provider-base-url-overrides",
@@ -50,8 +134,219 @@
         "autoDiscover": ["src"],
         "publicFiles": ["index.ts", "test/index.helper.ts"]
       },
-      { "name": "libs", "autoDiscover": ["libs"] },
-      { "name": "test", "patterns": ["test/**"] }
+      {
+        "name": "libs/biome-configs",
+        "root": "libs/biome-configs",
+        "patterns": ["**/*"],
+        "publicFiles": ["biome-manifest.json"]
+      },
+      {
+        "name": "test",
+        "root": "test",
+        "patterns": ["**/*"],
+        "publicFiles": ["setup.ts"]
+      }
+    ],
+    "rules": [
+      // A group referencing itself needs its child zones listed for sibling imports.
+      {
+        "from": "sandbox",
+        "allow": [
+          "sandbox",
+          "libs/biome-configs",
+          "sandbox/configuration",
+          "sandbox/diagnostics",
+          "sandbox/gateway",
+          "sandbox/host",
+          "sandbox/image",
+          "sandbox/pi",
+          "sandbox/providers",
+          "sandbox/runtime",
+          "sandbox/workspace"
+        ]
+      },
+      {
+        "from": "lsp",
+        "allow": [
+          "lsp",
+          "libs/biome-configs",
+          "lsp/configuration",
+          "lsp/host",
+          "lsp/pi",
+          "lsp/runtime",
+          "lsp/workspace"
+        ]
+      },
+      {
+        "from": "status-line",
+        "allow": [
+          "status-line",
+          "libs/biome-configs",
+          "status-line/context",
+          "status-line/git",
+          "status-line/pi",
+          "status-line/rendering",
+          "status-line/validation"
+        ]
+      },
+      {
+        "from": "welcome",
+        "allow": [
+          "welcome",
+          "libs/biome-configs",
+          "welcome/discovery",
+          "welcome/pi",
+          "welcome/rendering"
+        ]
+      },
+      {
+        "from": "provider-overrides",
+        "allow": [
+          "provider-overrides",
+          "libs/biome-configs",
+          "provider-overrides/pi"
+        ]
+      },
+      {
+        "from": "sandbox/configuration",
+        "allow": [
+          "sandbox", "libs/biome-configs", "sandbox/diagnostics", "sandbox/gateway", "sandbox/host",
+          "sandbox/image", "sandbox/pi", "sandbox/providers", "sandbox/runtime",
+          "sandbox/workspace",
+          "sandbox/configuration/native", "sandbox/configuration/validation"
+        ]
+      },
+      {
+        "from": "sandbox/configuration/native",
+        "allow": [
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
+          "sandbox/providers", "sandbox/runtime", "sandbox/workspace",
+          "sandbox/configuration/validation"
+        ]
+      },
+      {
+        "from": "sandbox/configuration/validation",
+        "allow": [
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
+          "sandbox/providers", "sandbox/runtime", "sandbox/workspace",
+          "sandbox/configuration/native"
+        ]
+      },
+      {
+        "from": "sandbox/diagnostics",
+        "allow": [
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/gateway", "sandbox/host",
+          "sandbox/image", "sandbox/pi", "sandbox/providers", "sandbox/runtime",
+          "sandbox/workspace"
+        ]
+      },
+      {
+        "from": "sandbox/gateway",
+        "allow": [
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics", "sandbox/host",
+          "sandbox/image", "sandbox/pi", "sandbox/providers", "sandbox/runtime",
+          "sandbox/workspace"
+        ]
+      },
+      {
+        "from": "sandbox/host",
+        "allow": [
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox/gateway", "sandbox/image", "sandbox/pi", "sandbox/providers",
+          "sandbox/runtime", "sandbox/workspace"
+        ]
+      },
+      {
+        "from": "sandbox/image",
+        "allow": [
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox/gateway", "sandbox/host", "sandbox/pi", "sandbox/providers",
+          "sandbox/runtime", "sandbox/workspace"
+        ]
+      },
+      {
+        "from": "sandbox/pi",
+        "allow": [
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/providers",
+          "sandbox/runtime", "sandbox/workspace",
+          "sandbox/pi/commands", "sandbox/pi/session"
+        ]
+      },
+      {
+        "from": "sandbox/pi/commands",
+        "allow": [
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
+          "sandbox/providers", "sandbox/runtime", "sandbox/workspace",
+          "sandbox/pi/session"
+        ]
+      },
+      {
+        "from": "sandbox/pi/session",
+        "allow": [
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
+          "sandbox/providers", "sandbox/runtime", "sandbox/workspace",
+          "sandbox/pi/commands"
+        ]
+      },
+      {
+        "from": "sandbox/providers",
+        "allow": [
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi", "sandbox/runtime",
+          "sandbox/workspace"
+        ]
+      },
+      {
+        "from": "sandbox/runtime",
+        "allow": [
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
+          "sandbox/providers", "sandbox/workspace",
+          "sandbox/runtime/execution", "sandbox/runtime/work", "sandbox/runtime/generation"
+        ]
+      },
+      {
+        "from": "sandbox/runtime/execution",
+        "allow": [
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
+          "sandbox/providers", "sandbox/runtime", "sandbox/workspace",
+          "sandbox/runtime/work", "sandbox/runtime/generation"
+        ]
+      },
+      {
+        "from": "sandbox/runtime/generation",
+        "allow": [
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
+          "sandbox/providers", "sandbox/runtime", "sandbox/workspace",
+          "sandbox/runtime/work", "sandbox/runtime/execution"
+        ]
+      },
+      {
+        "from": "sandbox/runtime/work",
+        "allow": [
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
+          "sandbox/providers", "sandbox/runtime", "sandbox/workspace",
+          "sandbox/runtime/execution", "sandbox/runtime/generation"
+        ]
+      },
+      {
+        "from": "sandbox/workspace",
+        "allow": [
+          "sandbox", "libs/biome-configs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
+          "sandbox/providers", "sandbox/runtime"
+        ]
+      },
+      { "from": "libs/biome-configs", "allow": [] },
+      { "from": "test", "allow": [] }
     ],
     "coverage": {
       "requireAllFiles": true
