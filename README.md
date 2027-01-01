@@ -226,7 +226,7 @@ A direct `bun test` run executes all Bun unit and integration suites together.
 `bun run test` additionally enforces workspace-specific per-file coverage floors
 in separate workspace processes.
 
-Every tested workspace preloads the shared `test/setup.ts` seam, which restores spies
+Every tested workspace preloads the shared `scripts/setup.ts` seam, which restores spies
 and clears mock call state after each test. Use real host exports or restorable
 per-test spies: `mock.module()` overrides survive that cleanup and can contaminate
 other suites in a direct root run.

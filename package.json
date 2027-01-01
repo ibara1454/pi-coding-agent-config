@@ -35,7 +35,7 @@
     "test": "turbo run test",
     "test:stress": "turbo run test:stress",
     "typecheck": "turbo run typecheck",
-    "verify:packages": "bun --no-install test/check-distribution.mjs"
+    "verify:packages": "bun --no-install scripts/check-distribution.mjs"
   },
   "workspaces": [
     "apps/*",
