@@ -3,61 +3,6 @@
   "ignorePatterns": ["config/pi/**"],
   "boundaries": {
     "zones": [
-      // Match nested modules before the enclosing auto-discovered zones.
-      // runtime.test.ts uses GenerationReport directly. Keep that edge type-only.
-      {
-        "name": "generation-types",
-        "patterns": ["apps/openshell-sandbox/src/runtime/generation/types.ts"]
-      },
-      {
-        "name": "sandbox/configuration/native",
-        "root": "apps/openshell-sandbox/src/configuration/native",
-        "patterns": ["**/*"],
-        "publicFiles": ["index.ts"]
-      },
-      {
-        "name": "sandbox/configuration/validation",
-        "root": "apps/openshell-sandbox/src/configuration/validation",
-        "patterns": ["**/*"],
-        "publicFiles": ["index.ts"]
-      },
-      {
-        "name": "sandbox/pi/commands",
-        "root": "apps/openshell-sandbox/src/pi/commands",
-        "patterns": ["**/*"],
-        "publicFiles": ["index.ts"]
-      },
-      {
-        "name": "sandbox/pi/session",
-        "root": "apps/openshell-sandbox/src/pi/session",
-        "patterns": ["**/*"],
-        "publicFiles": ["index.ts"]
-      },
-      {
-        "name": "sandbox/runtime/execution",
-        "root": "apps/openshell-sandbox/src/runtime/execution",
-        "patterns": ["**/*"],
-        "publicFiles": ["index.ts", "test/index.helper.ts"]
-      },
-      {
-        "name": "sandbox/runtime/generation",
-        "root": "apps/openshell-sandbox/src/runtime/generation",
-        "patterns": ["**/*"],
-        "publicFiles": ["index.ts", "test/index.helper.ts"]
-      },
-      {
-        "name": "sandbox/runtime/work",
-        "root": "apps/openshell-sandbox/src/runtime/work",
-        "patterns": ["**/*"],
-        "publicFiles": ["index.ts"]
-      },
-      {
-        "name": "sandbox",
-        "root": "apps/openshell-sandbox",
-        "patterns": ["src/index.ts"],
-        "autoDiscover": ["src"],
-        "publicFiles": ["index.ts", "test/index.helper.ts"]
-      },
       {
         "name": "lsp",
         "root": "apps/omp-lsp",
@@ -79,6 +24,116 @@
         "autoDiscover": ["src"],
         "publicFiles": ["index.ts", "test/index.helper.ts"]
       },
+      // Fallow uses the first matching zone. Keep parent patterns separate from nested modules.
+      {
+        "name": "sandbox",
+        "root": "apps/openshell-sandbox",
+        "patterns": ["src/index.ts"],
+        "publicFiles": ["src/index.ts"]
+      },
+      // runtime.test.ts uses GenerationReport directly. Keep that edge type-only.
+      {
+        "name": "generation-types",
+        "root": "apps/openshell-sandbox/src",
+        "patterns": ["runtime/generation/types.ts"],
+        "publicFiles": ["runtime/generation/types.ts"]
+      },
+      {
+        "name": "sandbox/configuration",
+        "root": "apps/openshell-sandbox/src/configuration",
+        "patterns": ["*.ts", "test/**"],
+        "publicFiles": ["index.ts"]
+      },
+      {
+        "name": "sandbox/configuration/native",
+        "root": "apps/openshell-sandbox/src/configuration/native",
+        "patterns": ["**/*"],
+        "publicFiles": ["index.ts"]
+      },
+      {
+        "name": "sandbox/configuration/validation",
+        "root": "apps/openshell-sandbox/src/configuration/validation",
+        "patterns": ["**/*"],
+        "publicFiles": ["index.ts"]
+      },
+      {
+        "name": "sandbox/diagnostics",
+        "root": "apps/openshell-sandbox/src/diagnostics",
+        "patterns": ["**/*"],
+        "publicFiles": ["index.ts"]
+      },
+      {
+        "name": "sandbox/gateway",
+        "root": "apps/openshell-sandbox/src/gateway",
+        "patterns": ["**/*"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
+      },
+      {
+        "name": "sandbox/host",
+        "root": "apps/openshell-sandbox/src/host",
+        "patterns": ["**/*"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
+      },
+      {
+        "name": "sandbox/image",
+        "root": "apps/openshell-sandbox/src/image",
+        "patterns": ["**/*"],
+        "publicFiles": ["index.ts"]
+      },
+      {
+        "name": "sandbox/pi",
+        "root": "apps/openshell-sandbox/src/pi",
+        "patterns": ["*.ts", "test/**"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
+      },
+      {
+        "name": "sandbox/pi/commands",
+        "root": "apps/openshell-sandbox/src/pi/commands",
+        "patterns": ["**/*"],
+        "publicFiles": ["index.ts"]
+      },
+      {
+        "name": "sandbox/pi/session",
+        "root": "apps/openshell-sandbox/src/pi/session",
+        "patterns": ["**/*"],
+        "publicFiles": ["index.ts"]
+      },
+      {
+        "name": "sandbox/providers",
+        "root": "apps/openshell-sandbox/src/providers",
+        "patterns": ["**/*"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
+      },
+      {
+        "name": "sandbox/runtime",
+        "root": "apps/openshell-sandbox/src/runtime",
+        "patterns": ["*.ts", "test/**"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
+      },
+      {
+        "name": "sandbox/runtime/execution",
+        "root": "apps/openshell-sandbox/src/runtime/execution",
+        "patterns": ["**/*"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
+      },
+      {
+        "name": "sandbox/runtime/generation",
+        "root": "apps/openshell-sandbox/src/runtime/generation",
+        "patterns": ["**/*"],
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
+      },
+      {
+        "name": "sandbox/runtime/work",
+        "root": "apps/openshell-sandbox/src/runtime/work",
+        "patterns": ["**/*"],
+        "publicFiles": ["index.ts"]
+      },
+      {
+        "name": "sandbox/workspace",
+        "root": "apps/openshell-sandbox/src/workspace",
+        "patterns": ["**/*"],
+        "publicFiles": ["index.ts"]
+      },
       {
         "name": "provider-overrides",
         "root": "apps/provider-base-url-overrides",
@@ -86,8 +141,18 @@
         "autoDiscover": ["src"],
         "publicFiles": ["index.ts", "test/index.helper.ts"]
       },
-      { "name": "libs", "autoDiscover": ["libs"] },
-      { "name": "test", "patterns": ["test/**"] }
+      {
+        "name": "libs",
+        "root": "libs",
+        "autoDiscover": ["."],
+        "publicFiles": ["src/index.ts", "index.ts"]
+      },
+      {
+        "name": "test",
+        "root": "test",
+        "patterns": ["**/*"],
+        "publicFiles": ["setup.ts"]
+      }
     ],
     "rules": [
       // A group referencing itself needs its child zones listed for sibling imports.
@@ -149,52 +214,154 @@
           "provider-overrides/pi"
         ]
       },
-      // Only the enclosing module and its children may use nested entry points.
       {
         "from": "generation-types",
-        "allowTypeOnly": ["sandbox", "sandbox/runtime/work", "libs"]
+        "allowTypeOnly": [
+          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
+          "sandbox/providers", "sandbox/runtime", "sandbox/workspace",
+          "sandbox/runtime/work"
+        ]
       },
       {
         "from": "sandbox/configuration",
-        "allow": ["sandbox", "libs", "sandbox/configuration/native", "sandbox/configuration/validation"]
+        "allow": [
+          "sandbox", "libs", "sandbox/diagnostics", "sandbox/gateway", "sandbox/host",
+          "sandbox/image", "sandbox/pi", "sandbox/providers", "sandbox/runtime",
+          "sandbox/workspace",
+          "sandbox/configuration/native", "sandbox/configuration/validation"
+        ]
       },
       {
         "from": "sandbox/configuration/native",
-        "allow": ["sandbox", "libs", "sandbox/configuration/validation"]
+        "allow": [
+          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
+          "sandbox/providers", "sandbox/runtime", "sandbox/workspace",
+          "sandbox/configuration/validation"
+        ]
       },
       {
         "from": "sandbox/configuration/validation",
-        "allow": ["sandbox", "libs", "sandbox/configuration/native"]
+        "allow": [
+          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
+          "sandbox/providers", "sandbox/runtime", "sandbox/workspace",
+          "sandbox/configuration/native"
+        ]
+      },
+      {
+        "from": "sandbox/diagnostics",
+        "allow": [
+          "sandbox", "libs", "sandbox/configuration", "sandbox/gateway", "sandbox/host",
+          "sandbox/image", "sandbox/pi", "sandbox/providers", "sandbox/runtime",
+          "sandbox/workspace"
+        ]
+      },
+      {
+        "from": "sandbox/gateway",
+        "allow": [
+          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics", "sandbox/host",
+          "sandbox/image", "sandbox/pi", "sandbox/providers", "sandbox/runtime",
+          "sandbox/workspace"
+        ]
+      },
+      {
+        "from": "sandbox/host",
+        "allow": [
+          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox/gateway", "sandbox/image", "sandbox/pi", "sandbox/providers",
+          "sandbox/runtime", "sandbox/workspace"
+        ]
+      },
+      {
+        "from": "sandbox/image",
+        "allow": [
+          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox/gateway", "sandbox/host", "sandbox/pi", "sandbox/providers",
+          "sandbox/runtime", "sandbox/workspace"
+        ]
       },
       {
         "from": "sandbox/pi",
-        "allow": ["sandbox", "libs", "sandbox/pi/commands", "sandbox/pi/session"]
+        "allow": [
+          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/providers",
+          "sandbox/runtime", "sandbox/workspace",
+          "sandbox/pi/commands", "sandbox/pi/session"
+        ]
       },
       {
         "from": "sandbox/pi/commands",
-        "allow": ["sandbox", "libs", "sandbox/pi/session"]
+        "allow": [
+          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
+          "sandbox/providers", "sandbox/runtime", "sandbox/workspace",
+          "sandbox/pi/session"
+        ]
       },
       {
         "from": "sandbox/pi/session",
-        "allow": ["sandbox", "libs", "sandbox/pi/commands"]
+        "allow": [
+          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
+          "sandbox/providers", "sandbox/runtime", "sandbox/workspace",
+          "sandbox/pi/commands"
+        ]
+      },
+      {
+        "from": "sandbox/providers",
+        "allow": [
+          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi", "sandbox/runtime",
+          "sandbox/workspace"
+        ]
       },
       {
         "from": "sandbox/runtime",
-        "allow": ["sandbox", "libs", "sandbox/runtime/execution", "sandbox/runtime/work", "sandbox/runtime/generation"],
+        "allow": [
+          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
+          "sandbox/providers", "sandbox/workspace",
+          "sandbox/runtime/execution", "sandbox/runtime/work", "sandbox/runtime/generation"
+        ],
         "allowTypeOnly": ["generation-types"]
       },
       {
         "from": "sandbox/runtime/execution",
-        "allow": ["sandbox", "libs", "sandbox/runtime/work", "sandbox/runtime/generation"]
+        "allow": [
+          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
+          "sandbox/providers", "sandbox/runtime", "sandbox/workspace",
+          "sandbox/runtime/work", "sandbox/runtime/generation"
+        ]
       },
       {
         "from": "sandbox/runtime/generation",
-        "allow": ["sandbox", "libs", "sandbox/runtime/work", "sandbox/runtime/execution"],
+        "allow": [
+          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
+          "sandbox/providers", "sandbox/runtime", "sandbox/workspace",
+          "sandbox/runtime/work", "sandbox/runtime/execution"
+        ],
         "allowTypeOnly": ["generation-types"]
       },
       {
         "from": "sandbox/runtime/work",
-        "allow": ["sandbox", "libs", "sandbox/runtime/execution", "sandbox/runtime/generation"]
+        "allow": [
+          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
+          "sandbox/providers", "sandbox/runtime", "sandbox/workspace",
+          "sandbox/runtime/execution", "sandbox/runtime/generation"
+        ]
+      },
+      {
+        "from": "sandbox/workspace",
+        "allow": [
+          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
+          "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
+          "sandbox/providers", "sandbox/runtime"
+        ]
       },
       { "from": "libs", "allow": [] },
       { "from": "test", "allow": [] }
