@@ -144,7 +144,7 @@
         "name": "scripts",
         "root": "scripts",
         "patterns": ["**/*"],
-        "publicFiles": ["setup.ts"]
+        "publicFiles": ["test-setup.ts"]
       }
     ],
     "rules": [

@@ -1,9 +1,9 @@
 [test]
-preload = ["./scripts/setup.ts"]
+preload = ["./scripts/test-setup.ts"]
 coverageReporter = ["text", "lcov"]
 coverageSkipTestFiles = true
 coveragePathIgnorePatterns = [
-  "**/scripts/setup.ts",
+  "**/scripts/test-setup.ts",
   "**/apps/**/test/*.helper.ts",
 ]
 # Per-file floors; keep headroom for incremental tests rather than chasing full coverage.

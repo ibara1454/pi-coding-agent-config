@@ -20,7 +20,7 @@
     "lint": "biome check --error-on-warnings .",
     "lint:fix": "biome check --write --error-on-warnings .",
     "test": "bun test --cwd=../.. ./apps/omp-status-line --coverage --coverage-dir=./apps/omp-status-line/coverage --only-failures",
-    "test:stress": "bun test --preload ../../scripts/setup.ts --isolate --randomize --rerun-each 5",
+    "test:stress": "bun test --preload ../../scripts/test-setup.ts --isolate --randomize --rerun-each 5",
     "typecheck": "bun check --project tsconfig.json"
   },
   "peerDependencies": {
