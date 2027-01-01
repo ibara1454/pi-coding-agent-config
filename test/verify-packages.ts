@@ -9,6 +9,8 @@ import {
 } from "node:fs";
 import { basename, join } from "node:path";
 import process from "node:process";
+import { parse } from "@babel/parser";
+import traverse, { type NodePath } from "@babel/traverse";
 
 const entry = "dist/index.ts";
 const diagnosticLimit = 2000;
@@ -125,6 +127,34 @@ function verifyArchiveFiles(name: string, files: Iterable<string>) {
   );
 }
 
+/** Recognize Node's unbound require and loaders initialized by an imported createRequire.
+ * @example A call to Bun's renamed require2 is a load only when its binding creates a loader.
+ */
+function isNodeLoader(callee: NodePath): boolean {
+  if (!callee.isIdentifier()) {
+    return false;
+  }
+  const binding = callee.scope.getBinding(callee.node.name);
+  if (!binding) {
+    return callee.node.name === "require";
+  }
+  if (!binding.path.isVariableDeclarator()) {
+    return false;
+  }
+  const init = binding.path.get("init");
+  if (!init.isCallExpression()) {
+    return false;
+  }
+  const factory = init.get("callee");
+  return ["node:module", "module"].some(
+    (name) =>
+      factory.referencesImport(name, "createRequire") ||
+      (factory.isMemberExpression({ computed: false }) &&
+        factory.get("property").isIdentifier({ name: "createRequire" }) &&
+        factory.get("object").referencesImport(name, "default")),
+  );
+}
+
 /** Check literal imports in shipped code, invoking Node to classify potential builtins.
  * @throws When a non-builtin specifier is outside the declared runtime packages.
  * @example verifyPackedImports('import("yaml/parser")', ["yaml"]) succeeds.
@@ -133,14 +163,32 @@ export function verifyPackedImports(
   source: string,
   externals: readonly string[],
 ) {
-  // Bun's Node ESM output binds createRequire(import.meta.url) to __require.
-  // Normalize the helper before parsing so comments and strings remain inert.
-  const normalized = source.includes("createRequire(import.meta.url)")
-    ? source.replaceAll(/\b__require(?=\()/gu, "require")
-    : source;
-  const imports = new Bun.Transpiler({ loader: "js" }).scanImports(normalized);
+  const paths = new Set<string>();
+  traverse(parse(source, { sourceType: "module" }), {
+    enter(path) {
+      const parent = path.parentPath;
+      const loaderArgument =
+        path.listKey === "arguments" &&
+        path.key === 0 &&
+        (parent.isCallExpression() || parent.isOptionalCallExpression()) &&
+        isNodeLoader(parent.get("callee"));
+      if (path.key !== "source" && !loaderArgument) {
+        return;
+      }
+      if (path.isStringLiteral()) {
+        paths.add(path.node.value);
+      } else if (
+        path.isTemplateLiteral() &&
+        path.node.expressions.length === 0
+      ) {
+        const value = path.node.quasis[0]?.value.cooked;
+        if (typeof value === "string") {
+          paths.add(value);
+        }
+      }
+    },
+  });
   // Bun also treats packages such as ws as builtins. Ask the Pi host runtime.
-  const paths = new Set(imports.map((item) => item.path));
   const output = run(
     process.cwd(),
     "node",
