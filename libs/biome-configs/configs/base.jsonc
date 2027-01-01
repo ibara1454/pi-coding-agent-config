@@ -142,7 +142,7 @@
   },
   "overrides": [
     {
-      "includes": ["**/*.test.ts", "test/**"],
+      "includes": ["**/*.test.ts", "scripts/**"],
       "javascript": {
         "globals": ["Bun"]
       }

@@ -141,10 +141,10 @@
         "publicFiles": ["biome-manifest.json"]
       },
       {
-        "name": "test",
-        "root": "test",
+        "name": "scripts",
+        "root": "scripts",
         "patterns": ["**/*"],
-        "publicFiles": ["setup.ts"]
+        "publicFiles": ["test-setup.ts"]
       }
     ],
     "rules": [
@@ -346,7 +346,7 @@
         ]
       },
       { "from": "libs/biome-configs", "allow": [] },
-      { "from": "test", "allow": [] }
+      { "from": "scripts", "allow": [] }
     ],
     "coverage": {
       "requireAllFiles": true

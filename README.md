@@ -171,7 +171,10 @@ This table highlights the Pi packages in `apps/`.
 
 ## Preparing npm packages
 
-After installing workspace dependencies, run `bun pm pack` from the app directory
+After installing workspace dependencies, run `bun run build` at the root, then
+`bun run verify:packages` to check that Pi can install the packed apps.
+
+Run `bun pm pack` from the app directory
 to inspect the tarball before publishing from that same directory. Both packing
 and publishing run `prepack` to rebuild the extension.
 
@@ -223,7 +226,7 @@ A direct `bun test` run executes all Bun unit and integration suites together.
 `bun run test` additionally enforces workspace-specific per-file coverage floors
 in separate workspace processes.
 
-Every tested workspace preloads the shared `test/setup.ts` seam, which restores spies
+Every tested workspace preloads the shared `scripts/test-setup.ts` seam, which restores spies
 and clears mock call state after each test. Use real host exports or restorable
 per-test spies: `mock.module()` overrides survive that cleanup and can contaminate
 other suites in a direct root run.

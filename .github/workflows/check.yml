@@ -38,6 +38,12 @@ jobs:
       - name: Run checks
         run: bun run check
 
+      - name: Build Pi packages
+        run: bun run build
+
+      - name: Verify Pi packages
+        run: bun run verify:packages
+
       - name: Run tests with coverage
         id: coverage
         shell: bash

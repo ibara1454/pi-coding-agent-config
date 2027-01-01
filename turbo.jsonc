@@ -1,7 +1,7 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "globalDependencies": [
-    "test/setup.ts",
+    "scripts/test-setup.ts",
     "bunfig.toml",
     "biome.jsonc",
     // All workspaces load this plugin through the root Biome config.
