@@ -31,13 +31,6 @@
         "patterns": ["src/index.ts"],
         "publicFiles": ["src/index.ts"]
       },
-      // runtime.test.ts uses GenerationReport directly. Keep that edge type-only.
-      {
-        "name": "generation-types",
-        "root": "apps/openshell-sandbox/src",
-        "patterns": ["runtime/generation/types.ts"],
-        "publicFiles": ["runtime/generation/types.ts"]
-      },
       {
         "name": "sandbox/configuration",
         "root": "apps/openshell-sandbox/src/configuration",
@@ -215,15 +208,6 @@
         ]
       },
       {
-        "from": "generation-types",
-        "allowTypeOnly": [
-          "sandbox", "libs", "sandbox/configuration", "sandbox/diagnostics",
-          "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
-          "sandbox/providers", "sandbox/runtime", "sandbox/workspace",
-          "sandbox/runtime/work"
-        ]
-      },
-      {
         "from": "sandbox/configuration",
         "allow": [
           "sandbox", "libs", "sandbox/diagnostics", "sandbox/gateway", "sandbox/host",
@@ -324,8 +308,7 @@
           "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
           "sandbox/providers", "sandbox/workspace",
           "sandbox/runtime/execution", "sandbox/runtime/work", "sandbox/runtime/generation"
-        ],
-        "allowTypeOnly": ["generation-types"]
+        ]
       },
       {
         "from": "sandbox/runtime/execution",
@@ -343,8 +326,7 @@
           "sandbox/gateway", "sandbox/host", "sandbox/image", "sandbox/pi",
           "sandbox/providers", "sandbox/runtime", "sandbox/workspace",
           "sandbox/runtime/work", "sandbox/runtime/execution"
-        ],
-        "allowTypeOnly": ["generation-types"]
+        ]
       },
       {
         "from": "sandbox/runtime/work",
