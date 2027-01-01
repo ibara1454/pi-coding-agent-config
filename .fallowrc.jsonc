@@ -35,25 +35,25 @@
         "name": "sandbox/configuration",
         "root": "apps/openshell-sandbox/src/configuration",
         "patterns": ["*.ts", "test/**"],
-        "publicFiles": ["index.ts"]
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
       },
       {
         "name": "sandbox/configuration/native",
         "root": "apps/openshell-sandbox/src/configuration/native",
         "patterns": ["**/*"],
-        "publicFiles": ["index.ts"]
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
       },
       {
         "name": "sandbox/configuration/validation",
         "root": "apps/openshell-sandbox/src/configuration/validation",
         "patterns": ["**/*"],
-        "publicFiles": ["index.ts"]
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
       },
       {
         "name": "sandbox/diagnostics",
         "root": "apps/openshell-sandbox/src/diagnostics",
         "patterns": ["**/*"],
-        "publicFiles": ["index.ts"]
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
       },
       {
         "name": "sandbox/gateway",
@@ -71,7 +71,7 @@
         "name": "sandbox/image",
         "root": "apps/openshell-sandbox/src/image",
         "patterns": ["**/*"],
-        "publicFiles": ["index.ts"]
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
       },
       {
         "name": "sandbox/pi",
@@ -83,13 +83,13 @@
         "name": "sandbox/pi/commands",
         "root": "apps/openshell-sandbox/src/pi/commands",
         "patterns": ["**/*"],
-        "publicFiles": ["index.ts"]
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
       },
       {
         "name": "sandbox/pi/session",
         "root": "apps/openshell-sandbox/src/pi/session",
         "patterns": ["**/*"],
-        "publicFiles": ["index.ts"]
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
       },
       {
         "name": "sandbox/providers",
@@ -119,13 +119,13 @@
         "name": "sandbox/runtime/work",
         "root": "apps/openshell-sandbox/src/runtime/work",
         "patterns": ["**/*"],
-        "publicFiles": ["index.ts"]
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
       },
       {
         "name": "sandbox/workspace",
         "root": "apps/openshell-sandbox/src/workspace",
         "patterns": ["**/*"],
-        "publicFiles": ["index.ts"]
+        "publicFiles": ["index.ts", "test/index.helper.ts"]
       },
       {
         "name": "provider-overrides",
@@ -345,13 +345,49 @@
           "sandbox/providers", "sandbox/runtime"
         ]
       },
-      { "from": "libs", "allow": [] },
+      // As with app modules, register sibling libraries explicitly for public imports.
+      { "from": "libs", "allow": ["libs/biome-configs"] },
       { "from": "test", "allow": [] }
     ],
     "coverage": {
       "requireAllFiles": true
     }
   },
+  // publicFiles cannot distinguish production importers from tests. Fallow
+  // matches literal specifier prefixes here, including their subpaths.
+  "rulePacks": [
+    {
+      "name": "fixtures",
+      "version": 1,
+      "rules": [
+        {
+          "id": "no-production-helpers",
+          "kind": "banned-import",
+          "files": ["apps/*/src/**"],
+          "exclude": ["**/*.test.ts", "**/test/**"],
+          "specifiers": [
+            "./test", "../test",
+            "./commands/test", "./configuration/test", "./context/test", "./diagnostics/test",
+            "./discovery/test", "./execution/test", "./gateway/test", "./generation/test",
+            "./git/test", "./host/test", "./image/test", "./native/test", "./pi/test",
+            "./providers/test", "./rendering/test", "./runtime/test", "./session/test",
+            "./validation/test", "./work/test", "./workspace/test",
+            "../commands/test", "../session/test", "../native/test", "../validation/test",
+            "../execution/test", "../generation/test", "../work/test",
+            "../configuration/test", "../diagnostics/test", "../gateway/test",
+            "../host/test", "../image/test", "../pi/test", "../providers/test",
+            "../runtime/test", "../workspace/test", "../context/test", "../git/test",
+            "../rendering/test", "../discovery/test",
+            "../../configuration/test", "../../diagnostics/test", "../../gateway/test",
+            "../../host/test", "../../image/test", "../../pi/test", "../../providers/test",
+            "../../runtime/test", "../../workspace/test"
+          ],
+          "message": "Only tests and fixtures may import test helpers.",
+          "severity": "error"
+        }
+      ]
+    }
+  ],
   "production": {
     "health": true,
     "duplication": true
