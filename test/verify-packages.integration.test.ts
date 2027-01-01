@@ -48,6 +48,13 @@ describe("verifyPackedImports", () => {
     ],
     [
       "private-future",
+      "an inline createRequire call",
+      `import {createRequire} from "node:module";
+      export const lazy = () => createRequire(import.meta.url)("private-future");`,
+      [],
+    ],
+    [
+      "private-future",
       "an aliased factory",
       `import {createRequire as make} from "module";
       const load = make(import.meta.url);
@@ -95,9 +102,11 @@ describe("verifyPackedImports", () => {
       function localFactory(createRequire) {
         const local = createRequire(import.meta.url);
         local("local");
+        createRequire(import.meta.url)("local");
       }
       load("node:fs");
       load(computed);
+      createRequire(import.meta.url)(computed);
     `,
         [],
       ),

@@ -127,21 +127,19 @@ function verifyArchiveFiles(name: string, files: Iterable<string>) {
   );
 }
 
-/** Recognize Node's unbound require and loaders initialized by an imported createRequire.
+/** Recognize Node's unbound require and inline or bound calls to an imported createRequire.
  * @example A call to Bun's renamed require2 is a load only when its binding creates a loader.
  */
 function isNodeLoader(callee: NodePath): boolean {
-  if (!callee.isIdentifier()) {
-    return false;
+  let loader = callee;
+  if (callee.isIdentifier()) {
+    const binding = callee.scope.getBinding(callee.node.name);
+    if (!binding) {
+      return callee.node.name === "require";
+    }
+    loader = binding.path;
   }
-  const binding = callee.scope.getBinding(callee.node.name);
-  if (!binding) {
-    return callee.node.name === "require";
-  }
-  if (!binding.path.isVariableDeclarator()) {
-    return false;
-  }
-  const init = binding.path.get("init");
+  const init = loader.isVariableDeclarator() ? loader.get("init") : loader;
   if (!init.isCallExpression()) {
     return false;
   }
