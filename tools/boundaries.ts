@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { join, posix } from "node:path";
+import { join, posix, relative } from "node:path";
 import process from "node:process";
 import { Glob, JSONC, spawnSync } from "bun";
 import ts from "typescript";
@@ -49,32 +49,65 @@ function dependencySpecifier(
  */
 function dependencies(file: string, source: string): string[] {
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest);
-  const paths: string[] = [];
   /**
-   * Appends literal dependencies in the given subtree to paths.
-   * @param node - Syntax node to inspect recursively.
-   * @example Visiting typeof import("./x") records "./x".
+   * @param node - Subtree to inspect.
+   * @returns Literal paths from this node and its descendants.
+   * @example Visiting typeof import("./x") returns ["./x"].
    */
-  function visit(node: ts.Node): void {
+  function visit(node: ts.Node): string[] {
     const specifier = dependencySpecifier(node, tree);
-    if (specifier && ts.isStringLiteralLike(specifier)) {
-      paths.push(specifier.text);
-    }
-    ts.forEachChild(node, visit);
+    const children = node.getChildren(tree).flatMap(visit);
+    return specifier && ts.isStringLiteralLike(specifier)
+      ? [specifier.text, ...children]
+      : children;
   }
-  visit(tree);
-  return paths;
+  return visit(tree);
+}
+
+const resolutionOptions: ts.CompilerOptions = {
+  moduleResolution: ts.ModuleResolutionKind.Bundler,
+  resolveJsonModule: true,
+};
+
+/**
+ * Resolves relative module names using the workspace's TypeScript bundler rules.
+ * @param root - Absolute project directory.
+ * @param file - Project-relative importing file.
+ * @param specifier - Literal relative dependency.
+ * @returns The project-relative target, retaining the written path for unresolved imports.
+ * @example From src/pi/a.ts, "../config/index.js" resolves to src/config/index.ts when present.
+ */
+function resolveTarget(root: string, file: string, specifier: string): string {
+  const written = posix.join(posix.dirname(file), specifier);
+  if (written.endsWith(".ts") || written.endsWith(".json")) {
+    return written;
+  }
+  const { resolvedModule } = ts.resolveModuleName(
+    specifier,
+    join(root, file),
+    resolutionOptions,
+    ts.sys,
+  );
+  return resolvedModule
+    ? relative(root, resolvedModule.resolvedFileName)
+    : written;
 }
 
 /**
  * Checks paths omitted from Fallow's graph, including literal type dependencies.
+ * @param root - Absolute project directory.
  * @param file - App TypeScript path relative to the repository.
  * @param source - Source text for the file.
  * @param publicFiles - Public entries from the analyzed project.
  * @returns Placement and private import diagnostics.
- * @example scan("apps/demo/build/a.ts", "", []) returns ["apps/demo/build/a.ts belongs under src/"].
+ * @example scan("/repo", "apps/demo/build/a.ts", "", []) returns ["apps/demo/build/a.ts belongs under src/"].
  */
-function scan(file: string, source: string, publicFiles: Glob[]): string[] {
+function scan(
+  root: string,
+  file: string,
+  source: string,
+  publicFiles: Glob[],
+): string[] {
   const [, app, folder, owner] = file.split("/");
   if (folder !== "src") {
     return [`${file} belongs under src/`];
@@ -84,7 +117,7 @@ function scan(file: string, source: string, publicFiles: Glob[]): string[] {
     if (!fileName.startsWith(".")) {
       continue;
     }
-    const target = posix.join(posix.dirname(file), fileName);
+    const target = resolveTarget(root, file, fileName);
     if (target.startsWith(`apps/${app}/src/${owner}/`)) {
       continue;
     }
@@ -129,7 +162,12 @@ export function checkBoundaries(root: string): number {
       continue;
     }
     diagnostics.push(
-      ...scan(file, fs.readFileSync(join(root, file), "utf8"), publicFiles),
+      ...scan(
+        root,
+        file,
+        fs.readFileSync(join(root, file), "utf8"),
+        publicFiles,
+      ),
     );
   }
   if (diagnostics.length > 0) {
