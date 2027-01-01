@@ -7,7 +7,6 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { isBuiltin } from "node:module";
 import { basename, join } from "node:path";
 import process from "node:process";
 
@@ -47,6 +46,7 @@ export function productionLock(lock: WorkspaceLock, name: string) {
 }
 
 /** Run a bounded check and surface only the failure tail.
+ * @returns Standard output on success.
  * @example run(app, "bun", "run", "build") throws on a failed build.
  */
 export function run(cwd: string, command: string, ...args: string[]) {
@@ -71,6 +71,7 @@ export function run(cwd: string, command: string, ...args: string[]) {
       `${command} ${args.join(" ")} failed (${result.signal ?? result.status})\n${(result.stdout + result.stderr).slice(-diagnosticLimit)}`,
     );
   }
+  return result.stdout;
 }
 
 /** Pack over a poisoned entry and extract only the expected files into an isolated installation.
@@ -82,11 +83,14 @@ export async function verifyPack(
   build: Buffer,
 ) {
   writeFileSync(join(app, entry), "throw Error('stale entry')");
-  const { name, version } = JSON.parse(
-    readFileSync(join(app, "package.json"), "utf8"),
+  // Prepack may print build details before Bun reports its default filename.
+  const output = run(app, "bun", "pm", "pack", "--quiet");
+  const filename = output.trimEnd().split("\n").at(-1);
+  ok(
+    filename?.endsWith(".tgz") && filename === basename(filename),
+    "missing pack filename",
   );
-  const archive = join(app, `${name}-${version}.tgz`);
-  run(app, "bun", "pm", "pack", "--quiet");
+  const archive = join(app, filename);
   const files = await new Bun.Archive(readFileSync(archive)).files();
   verifyArchiveFiles(basename(app), files.keys());
   for (const [key, file] of files) {
@@ -121,7 +125,7 @@ function verifyArchiveFiles(name: string, files: Iterable<string>) {
   );
 }
 
-/** Check literal imports in the shipped code, including lazy paths Pi may never execute.
+/** Check literal imports in shipped code, invoking Node to classify potential builtins.
  * @throws When a non-builtin specifier is outside the declared runtime packages.
  * @example verifyPackedImports('import("yaml/parser")', ["yaml"]) succeeds.
  */
@@ -129,11 +133,27 @@ export function verifyPackedImports(
   source: string,
   externals: readonly string[],
 ) {
-  for (const { path } of new Bun.Transpiler({ loader: "js" }).scanImports(
-    source,
-  )) {
+  // Bun's Node ESM output binds createRequire(import.meta.url) to __require.
+  // Normalize the helper before parsing so comments and strings remain inert.
+  const normalized = source.includes("createRequire(import.meta.url)")
+    ? source.replaceAll(/\b__require(?=\()/gu, "require")
+    : source;
+  const imports = new Bun.Transpiler({ loader: "js" }).scanImports(normalized);
+  // Bun also treats packages such as ws as builtins. Ask the Pi host runtime.
+  const paths = new Set(imports.map((item) => item.path));
+  const output = run(
+    process.cwd(),
+    "node",
+    "-e",
+    `const builtins = process.argv.slice(1).filter(require("node:module").isBuiltin);
+     require("node:fs").writeSync(1, JSON.stringify(builtins));`,
+    "--",
+    ...paths,
+  );
+  const builtins = new Set<string>(JSON.parse(output));
+  for (const path of paths) {
     ok(
-      isBuiltin(path) ||
+      builtins.has(path) ||
         externals.some((name) => path === name || path.startsWith(`${name}/`)),
       `undeclared packed import ${path}`,
     );

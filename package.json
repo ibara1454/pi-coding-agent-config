@@ -35,7 +35,7 @@
     "test": "turbo run test",
     "test:stress": "turbo run test:stress",
     "typecheck": "turbo run typecheck",
-    "verify:packages": "bun test ./test/verify-packages.test.ts && bun test/check-distribution.mjs"
+    "verify:packages": "bun test ./test/verify-packages.test.ts ./test/verify-packages.integration.test.ts && bun test/check-distribution.mjs"
   },
   "workspaces": [
     "apps/*",

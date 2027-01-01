@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { productionLock, verifyPackedImports } from "./verify-packages.ts";
+import { productionLock } from "./verify-packages.ts";
 
 describe("productionLock", () => {
   it("should keep public dependencies and peers when a private workspace supplies development code", () => {
@@ -37,28 +37,4 @@ describe("productionLock", () => {
       productionLock({ workspaces: {}, packages: {} }, "absent"),
     ).toThrow("absent");
   });
-});
-
-describe("verifyPackedImports", () => {
-  it("should accept builtins and declared package subpaths", () => {
-    expect(() =>
-      verifyPackedImports(
-        'import "node:fs"; import "fs/promises"; import("@scope/sdk/raw");',
-        ["@scope/sdk"],
-      ),
-    ).not.toThrow();
-  });
-
-  it.each([
-    'import("private-future")',
-    'import "private-future/subpath"',
-    'require("private-future")',
-  ])(
-    "should reject an undeclared import when the packed entry contains %s",
-    (source) => {
-      expect(() => verifyPackedImports(source, ["private"])).toThrow(
-        "undeclared packed import private-future",
-      );
-    },
-  );
 });
