@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, mock, spyOn } from "bun:test";
-import type { Stats } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -46,6 +45,10 @@ function memoryFiles(initial: Record<string, string>) {
   const writes: string[] = [];
   const directories = new Set(["/", "/project"]);
   const links = new Map<string, string>();
+  const hardLinks = new Map<
+    string,
+    { dev: number; ino: number; nlink: number }
+  >();
   let temporaryDirectoryCount = 0;
   let beforeLock: (() => void) | undefined;
   let failingWrite: string | undefined;
@@ -64,10 +67,14 @@ function memoryFiles(initial: Record<string, string>) {
       size: content?.content.length ?? 0,
       mtimeMs: content?.revision ?? 0,
       ctimeMs: content?.revision ?? 0,
+      mtimeNs: content?.revision ?? 0,
+      ctimeNs: content?.revision ?? 0,
+      nlink: 1,
+      ...hardLinks.get(file),
       isSymbolicLink: () => links.has(file),
       isDirectory: () => directories.has(file),
       isFile: () => files.has(file),
-    } as Stats);
+    });
   }) as typeof fs.lstat);
   spyOn(fs, "realpath").mockImplementation(((value: unknown) => {
     const file = String(value);
@@ -175,6 +182,7 @@ function memoryFiles(initial: Record<string, string>) {
     writes,
     directories,
     links,
+    hardLinks,
     changeWhileQueued: (file: string, content: string) => {
       beforeLock = () => files.set(file, { content, revision: 2 });
     },
@@ -970,6 +978,149 @@ describe("resource operations", () => {
 
 describe("canonical document aliases and mutation-time snapshots", () => {
   describe("applyWorkspaceEdit", () => {
+    const first = "/project/a.ts";
+    const second = "/project/b.ts";
+    const linked = { dev: 1, ino: 1, nlink: 2 };
+    const overwrite = {
+      kind: "create",
+      uri: fileToUri(first),
+      options: { overwrite: true },
+    };
+    const insert = {
+      textDocument: { uri: fileToUri(first) },
+      edits: [replacement(0, 0, "Z")],
+    };
+    const replaceSecond = {
+      textDocument: { uri: fileToUri(second) },
+      edits: [replacement(0, 1, "Y")],
+    };
+    const replacements = {
+      changes: {
+        [fileToUri(first)]: [replacement(0, 1, "X")],
+        [fileToUri(second)]: replaceSecond.edits,
+      },
+    };
+
+    for (const [mode, preview] of [
+      ["preview", true],
+      ["apply", false],
+    ] as const) {
+      it.each([
+        ["both links receive text edits", replacements],
+        [
+          "one link is truncated before editing the other",
+          { documentChanges: [overwrite, replaceSecond] },
+        ],
+        [
+          "a text insertion follows truncation of the first link",
+          { documentChanges: [overwrite, insert, replaceSecond] },
+        ],
+      ] as const)(
+        `should reject conflicting hard links without writes during ${mode} when %s`,
+        async (_, edit) => {
+          const fixture = memoryFiles({ [first]: "abc", [second]: "abc" });
+          fixture.hardLinks.set(first, linked);
+          fixture.hardLinks.set(second, linked);
+          const result = await applyWorkspaceEdit(edit, {
+            cwd: "/project",
+            preview,
+          });
+          expect(result.applied).toBe(false);
+          expect(result.failureReason).toContain("conflicting aliases");
+          expect(result.failureReason).toContain(first);
+          expect(result.failureReason).toContain(second);
+          expect(result.changes).toEqual([]);
+          expect(result.summary).toEqual([]);
+          expect(fixture.writes).toEqual([]);
+          expect(fixture.files.get(first)?.content).toBe("abc");
+          expect(fixture.files.get(second)?.content).toBe("abc");
+        },
+      );
+    }
+
+    it.each([
+      ["preview", true, [], "abc"],
+      ["apply", false, [second], "Ybc"],
+    ] as const)(
+      "should accept the other hard link during %s when one edit list is empty",
+      async (_, preview, writes, expected) => {
+        const fixture = memoryFiles({ [first]: "abc", [second]: "abc" });
+        fixture.hardLinks.set(first, linked);
+        fixture.hardLinks.set(second, linked);
+        const result = await applyWorkspaceEdit(
+          {
+            changes: {
+              [fileToUri(first)]: [],
+              [fileToUri(second)]: replaceSecond.edits,
+            },
+          },
+          { cwd: "/project", preview },
+        );
+        expect(result.applied).toBe(true);
+        expect(result.summary).toHaveLength(1);
+        expect(fixture.writes).toEqual([...writes]);
+        expect(fixture.files.get(second)?.content).toBe(expected);
+      },
+    );
+
+    it.each([
+      ["inodes differ", { ...linked, ino: 2 }],
+      ["devices differ", { ...linked, dev: 2 }],
+    ] as const)(
+      "should edit distinct files independently when %s",
+      async (_, other) => {
+        const fixture = memoryFiles({ [first]: "abc", [second]: "abc" });
+        fixture.hardLinks.set(first, linked);
+        fixture.hardLinks.set(second, other);
+        const result = await applyWorkspaceEdit(replacements, {
+          cwd: "/project",
+        });
+        expect(result.applied).toBe(true);
+        expect(fixture.files.get(first)?.content).toBe("Xbc");
+        expect(fixture.files.get(second)?.content).toBe("Ybc");
+      },
+    );
+
+    it("should reject edits before any writes when a symlink resolves to another target's hard link", async () => {
+      const fixture = memoryFiles({
+        "/project/a.ts": "abc",
+        "/project/b.ts": "abc",
+      });
+      fixture.hardLinks.set(first, linked);
+      fixture.hardLinks.set(second, linked);
+      fixture.links.set("/project/link.ts", "/project/b.ts");
+      const result = await applyWorkspaceEdit(
+        {
+          changes: {
+            [fileToUri("/project/a.ts")]: [replacement(0, 1, "X")],
+            [fileToUri("/project/link.ts")]: [replacement(0, 1, "Y")],
+          },
+        },
+        { cwd: "/project" },
+      );
+      expect(result.failureReason).toContain("conflicting aliases");
+      expect(fixture.writes).toEqual([]);
+    });
+
+    it("should keep edits to the same hard link when it is renamed between edits", async () => {
+      const fixture = memoryFiles({ "/project/a.ts": "abc" });
+      fixture.hardLinks.set(first, linked);
+      const oldUri = fileToUri("/project/a.ts");
+      const newUri = fileToUri("/project/b.ts");
+      const result = await applyWorkspaceEdit(
+        {
+          documentChanges: [
+            { textDocument: { uri: oldUri }, edits: [replacement(0, 1, "X")] },
+            { kind: "rename", oldUri, newUri },
+            { textDocument: { uri: newUri }, edits: [replacement(1, 2, "Y")] },
+          ],
+        },
+        { cwd: "/project" },
+      );
+      expect(result.applied).toBe(true);
+      expect(fixture.files.get("/project/b.ts")?.content).toBe("XYc");
+    });
+
     it("should reject conflicting text aliases before committing either edit", async () => {
       const fixture = memoryFiles({ "/project/a.ts": "old" });
       fixture.links.set("/project/link.ts", "/project/a.ts");

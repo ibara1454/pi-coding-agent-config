@@ -50,6 +50,7 @@ interface EditOptions {
 }
 
 interface Entry {
+  hardLink?: { identity: string; originalPath: string };
   kind: "file" | "directory" | "link";
   signature: string;
   content?: string;
@@ -458,7 +459,7 @@ function operations(value: unknown): Operation[] {
  */
 async function entry(file: string): Promise<Entry | undefined> {
   try {
-    const stat = await fs.lstat(file);
+    const stat = await fs.lstat(file, { bigint: true });
     let kind: Entry["kind"] | undefined;
     if (stat.isSymbolicLink()) {
       kind = "link";
@@ -470,7 +471,7 @@ async function entry(file: string): Promise<Entry | undefined> {
     if (!kind) {
       throw new Error(`Unsupported filesystem object: ${file}`);
     }
-    const signature = `${kind}:${stat.dev}:${stat.ino}:${stat.size}:${stat.mtimeMs}:${stat.ctimeMs}`;
+    const signature = `${kind}:${stat.dev}:${stat.ino}:${stat.nlink}:${stat.size}:${stat.mtimeNs}:${stat.ctimeNs}`;
     if (kind === "directory") {
       return { kind, signature };
     }
@@ -550,16 +551,14 @@ export async function directoryFiles(
  * Resolves a text target without changing its operation or the planner's alias map.
  * @param op - Validated text edits whose file is the requested document path.
  * @param existing - Virtual entry, permitting newly created paths without a disk realpath.
- * @param canonicalNames - Read-only canonical-file to requested-alias map for prior operations.
  * @returns Canonical operation retaining the requested document alias.
  * Reads filesystem realpaths; the caller owns applying the returned canonical alias.
- * @throws On filesystem errors or conflicting aliases for one canonical file.
+ * @throws On filesystem errors unless a missing target exists in the virtual plan.
  * @example A request for a symlink returns its target as file and the link as documentFile.
  */
 async function canonicalTextOperation(
   op: Extract<Operation, { kind: "text" }>,
   existing: Entry | undefined,
-  canonicalNames: ReadonlyMap<string, string>,
 ): Promise<Extract<Operation, { kind: "text" }>> {
   const documentFile = op.file;
   let file = documentFile;
@@ -569,12 +568,6 @@ async function canonicalTextOperation(
     if (!(missing(error) && existing)) {
       throw error;
     }
-  }
-  const priorName = canonicalNames.get(file);
-  if (priorName && priorName !== documentFile) {
-    throw new Error(
-      `Workspace edit addresses one file through conflicting aliases: ${priorName}, ${documentFile}`,
-    );
   }
   return file === documentFile ? op : { ...op, file, documentFile };
 }
@@ -629,6 +622,103 @@ function validateResourceSource(
 }
 
 /**
+ * Keeps the original link name with the virtual file across renames and truncation.
+ * @param file - Original path used to acquire the snapshot.
+ * @param snapshot - Disk entry whose signature starts with kind, device, inode and link count.
+ * @returns The snapshot with physical identity for multiply linked files, or the input unchanged.
+ * @example Two links to one inode retain distinct original paths and share an identity.
+ */
+function regularFileEntry(
+  file: string,
+  snapshot: Entry | undefined,
+): Entry | undefined {
+  if (snapshot?.kind !== "file") {
+    return snapshot;
+  }
+  const [, device, inode, links] = snapshot.signature.split(":");
+  return Number(links) > 1
+    ? {
+        ...snapshot,
+        hardLink: { identity: `${device}:${inode}`, originalPath: file },
+      }
+    : snapshot;
+}
+
+/**
+ * Tracks aliases for one plan without modifying the filesystem.
+ * @returns Operations that register text writes and plan creates against shared link identities.
+ * @example A fresh tracker permits the first write through either link to a file.
+ */
+function createWriteTargets() {
+  const canonicalNames = new Map<string, string>();
+  const hardLinks = new Map<
+    string,
+    { originalPath: string; documentFile: string }
+  >();
+  /**
+   * Registers a nonempty text edit in this plan's canonical path and hard-link maps.
+   * @param op - Resolved text operation retaining the requested document name.
+   * @param before - Virtual entry whose original path follows it through planned renames.
+   * @throws When distinct document names alias one canonical path or different links to one inode.
+   * @example After editing /a, editing its hard link /b rejects before either write.
+   */
+  function registerText(
+    op: Extract<Operation, { kind: "text" }>,
+    before: Entry | undefined,
+  ): void {
+    if (op.edits.length === 0) {
+      return;
+    }
+    const documentFile = op.documentFile ?? op.file;
+    const priorName = canonicalNames.get(op.file);
+    if (priorName && priorName !== documentFile) {
+      throw new Error(
+        `Workspace edit addresses one file through conflicting aliases: ${priorName}, ${documentFile}`,
+      );
+    }
+    canonicalNames.set(op.file, documentFile);
+    registerHardLink(documentFile, before);
+  }
+
+  /**
+   * Plans a validated create, retaining the original inode when truncating a file.
+   * @param file - Requested create path.
+   * @param before - Existing file for overwrite, or undefined for a fresh create.
+   * @returns Empty virtual file without writing to disk.
+   * @throws If a different link to this inode was already targeted.
+   * @example Overwriting /a registers its inode before a later edit of its link /b.
+   */
+  function create(file: string, before: Entry | undefined): Entry {
+    registerHardLink(file, before);
+    return { ...before, kind: "file", signature: "created", content: "" };
+  }
+
+  /**
+   * Records the original link used for writes to a multiply linked inode.
+   * @param documentFile - Requested path for conflict diagnostics.
+   * @param before - Virtual entry carrying the original link through renames.
+   * @throws If a different link was already registered for this inode.
+   * @example Renaming /a to /c permits another write through /c.
+   */
+  function registerHardLink(
+    documentFile: string,
+    before: Entry | undefined,
+  ): void {
+    if (before?.hardLink) {
+      const { identity, originalPath } = before.hardLink;
+      const prior = hardLinks.get(identity);
+      if (prior && prior.originalPath !== originalPath) {
+        throw new Error(
+          `Workspace edit addresses one file through conflicting aliases: ${prior.documentFile}, ${documentFile}`,
+        );
+      }
+      hardLinks.set(identity, { originalPath, documentFile });
+    }
+  }
+  return { registerText, create };
+}
+
+/**
  * Builds a virtual-filesystem edit plan and snapshots originals without writing disk.
  * @param edit - Untrusted workspace edit whose operations are validated in order.
  * @param options - Document snapshots and cancellation used to reject stale or unsafe edits.
@@ -660,7 +750,7 @@ async function plan(
     if (virtual.has(file)) {
       return virtual.get(file);
     }
-    const value = await entry(file);
+    const value = regularFileEntry(file, await entry(file));
     originals.set(file, value);
     if (value?.content) {
       snapshotBytes += Buffer.byteLength(value.content);
@@ -885,21 +975,16 @@ async function plan(
       yield { file, entry: undefined };
     }
   }
-  const canonicalNames = new Map<string, string>();
+  const targets = createWriteTargets();
   for (let op of operations(edit)) {
     options.signal?.throwIfAborted();
     if (op.kind === "text") {
-      const documentFile = op.file;
-      op = await canonicalTextOperation(
-        op,
-        await load(documentFile),
-        canonicalNames,
-      );
-      canonicalNames.set(op.file, documentFile);
+      op = await canonicalTextOperation(op, await load(op.file));
     }
     const before = await load(op.file);
     const label = path.relative(options.cwd, op.file) || op.file;
     if (op.kind === "text") {
+      targets.registerText(op, before);
       const planned = planTextEdit(op, before, label);
       if (planned) {
         virtual.set(op.file, planned.entry);
@@ -912,7 +997,7 @@ async function plan(
     }
     if (op.kind === "create") {
       await parents(op.file);
-      virtual.set(op.file, { kind: "file", signature: "created", content: "" });
+      virtual.set(op.file, targets.create(op.file, before));
       changes.push({ op, files: [op.file], summary: `Created ${label}` });
       continue;
     }
