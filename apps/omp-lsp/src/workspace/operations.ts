@@ -115,6 +115,12 @@ export function resolvePosition(
   const pattern = IDENTIFIER.test(symbol)
     ? `(?<!${boundary})${literal}(?!${boundary})`
     : literal;
+  /**
+   * Finds all occurrences of the requested symbol on the original line.
+   * @param flags - Use `gu` for exact Unicode matches or `giu` to ignore case.
+   * @returns Zero-based UTF-16 offsets in source order, or an empty array if none match.
+   * @example For symbol "x" on "const İstanbul = X;", find("giu") returns [17].
+   */
   const find = (flags: string) =>
     Array.from(
       text.matchAll(new RegExp(pattern, flags)),
