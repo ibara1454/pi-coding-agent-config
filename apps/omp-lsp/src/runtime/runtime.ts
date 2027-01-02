@@ -637,8 +637,12 @@ class StdioLanguageServer implements LanguageServer {
     this.child.stderr.on("error", this.onProcessError);
     this.child.on("error", this.onProcessError);
     this.child.once("exit", this.onExit);
+    const reader = new StreamMessageReader(this.input);
+    // Disable the unused partial-message notifications because vscode-jsonrpc
+    // 10.0.2 keeps restarting their timer after the reader is disposed.
+    reader.partialMessageTimeout = 0;
     this.connection = createMessageConnection(
-      new StreamMessageReader(this.input),
+      reader,
       new StreamMessageWriter(this.child.stdin),
     );
     this.input.on("error", this.onProcessError);
