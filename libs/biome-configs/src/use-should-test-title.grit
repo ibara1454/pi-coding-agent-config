@@ -1,12 +1,5 @@
 language js
 
-// Requires every leaf test title to start with `should `, as
-// `.agents/skills/repo-testing/SKILL.md` requires for each rendered leaf title.
-// callee pattern accepts `test` and `it` plus any chain built on them, so
-// `test.only`, `it.each(rows)`, and `test.skip.each(rows)` are all covered.
-// Only a quoted title is inspected: a title assembled from an identifier or a
-// call cannot be read here, and the same guard skips the argument of an
-// intermediate `each(rows)` or `if(condition)` call.
 pattern test_leaf_callee() {
   or {
     `test`,
@@ -16,13 +9,39 @@ pattern test_leaf_callee() {
   }
 }
 
-pattern quoted_title() { r"(?s)[\"'\x60].*" }
+// Punctuation alone can introduce a result. Only check paired context phrases.
+pattern row_suffix() {
+  r"(?s).*(?: (?:in|for|with|on|under) ['\"]?%[sdifjop#]['\"]?){2}[.!?]?\s*[\x60'\"]"
+}
 
-pattern should_prefixed_title() { r"(?s)[\"'\x60]should .*" }
+// Biome matches the source spelling, including escaped whitespace.
+pattern should_title() {
+  and { r"(?s)[\"'\x60]should .*",
+  not r"(?s)[\"'\x60]should (?:\s|\\[tnrvf])*[\"'\x60]" }
+}
 
 `$callee($title, $...)` where {
   $callee <: test_leaf_callee(),
-  $title <: quoted_title(),
-  $title <: not should_prefixed_title(),
-  register_diagnostic(span=$title, message="A leaf test title must start with `should `. Name the observable result after `should`, then add `when <condition>` or `if <condition>` when a condition distinguishes the case.")
+  $callee <: not or {
+    `$_.each`,
+    `$_.if`,
+    `$_.skipIf`
+  },
+  $title <: or {
+    JsStringLiteralExpression(),
+    JsTemplateExpression() where { $title <: not r"(?s)\x60\$\{.*" }
+  },
+  or {
+    and {
+      $title <: not should_title(),
+      register_diagnostic(span=$title, message="Start the leaf test title with `should ` followed by the observable result.")
+    },
+    and {
+      $callee <: `$_.each($...)`,
+      $title <: not r"(?s).*\$\{.*",
+      $title <: row_suffix(),
+      $title <: not r"(?s).*\s(?:when|if)\s.+",
+      register_diagnostic(span=$title, message="Describe what distinguishes each row with `when <condition>` or `if <condition>`. Name the inputs, for example `when the input is '%s' and the requested symbol is '%s'`.")
+    }
+  }
 }
