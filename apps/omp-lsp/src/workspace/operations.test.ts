@@ -97,7 +97,7 @@ describe("resolvePosition", () => {
     ["café\u0301 café", "café", { line: 0, character: 6 }],
     ["a+b a.b", "a.b", { line: 0, character: 4 }],
   ])(
-    "should return the original UTF-16 column in %s for %s",
+    "should return the original UTF-16 column when the input is '%s' and the requested symbol is '%s'",
     (text, symbol, expected) => {
       expect(resolvePosition(text, 1, symbol)).toEqual(expected);
     },
