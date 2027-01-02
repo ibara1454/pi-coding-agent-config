@@ -13,8 +13,9 @@ import { uriToFile } from "./edits.ts";
 const LINE_BREAK = /\r\n|\r|\n/;
 const NON_WHITESPACE = /\S/;
 const SYMBOL_OCCURRENCE = /^(.+)#(\d+)$/;
-const IDENTIFIER = /^[$A-Za-z_][\w$]*$/;
-const IDENTIFIER_CHARACTER = /[\w$]/;
+const IDENTIFIER = /^[$_\p{ID_Start}][$\p{ID_Continue}\u200C\u200D]*$/u;
+const IDENTIFIER_CHARACTER = /[$\p{ID_Continue}\u200C\u200D]/u;
+const REGEXP_SPECIAL = /[.*+?^${}()|[\]\\]/gu;
 const GLOB_CHARACTER = /[*?[{]/;
 const LEADING_SPACES = /^ +/;
 const EDITORCONFIG_ROOT = /^\s*root\s*=\s*true\s*$/im;
@@ -82,6 +83,8 @@ function protocolRange(value: unknown): Range {
 
 /**
  * Resolves a 1-based line and optional symbol#N to UTF-16 coordinates.
+ * Prefers exact matches, then searches case-insensitively on the original line.
+ * Bare identifiers must match at Unicode identifier boundaries.
  * @returns Zero-based position; without a symbol, the first non-whitespace column or zero on a blank line.
  * @throws When the line or requested occurrence is missing or invalid.
  * @example resolvePosition("  foo") returns { line: 0, character: 2 }.
@@ -107,29 +110,24 @@ export function resolvePosition(
   const occurrenceMatch = specification.match(SYMBOL_OCCURRENCE);
   const symbol = occurrenceMatch?.[1] ?? specification;
   const occurrence = Math.max(1, Number(occurrenceMatch?.[2] ?? 1));
-  const bare = IDENTIFIER.test(symbol);
-  const find = (insensitive: boolean): number[] => {
-    const haystack = insensitive ? text.toLowerCase() : text;
-    const needle = insensitive ? symbol.toLowerCase() : symbol;
-    const indexes: number[] = [];
-    for (let from = 0; from <= haystack.length - needle.length; ) {
-      const index = haystack.indexOf(needle, from);
-      if (index < 0) {
-        break;
-      }
-      from = index + Math.max(1, needle.length);
-      const isStandalone = !(
-        IDENTIFIER_CHARACTER.test(haystack[index - 1] ?? "") ||
-        IDENTIFIER_CHARACTER.test(haystack[index + needle.length] ?? "")
-      );
-      if (!bare || isStandalone) {
-        indexes.push(index);
-      }
-    }
-    return indexes;
-  };
-  const exact = find(false);
-  const matches = exact.length > 0 ? exact : find(true);
+  const literal = symbol.replace(REGEXP_SPECIAL, "\\$&");
+  const boundary = IDENTIFIER_CHARACTER.source;
+  const pattern = IDENTIFIER.test(symbol)
+    ? `(?<!${boundary})${literal}(?!${boundary})`
+    : literal;
+  /**
+   * Finds all occurrences of the requested symbol on the original line.
+   * @param flags - Use `gu` for exact Unicode matches or `giu` to ignore case.
+   * @returns Zero-based UTF-16 offsets in source order, or an empty array if none match.
+   * @example For symbol "x" on "const İstanbul = X;", find("giu") returns [17].
+   */
+  const find = (flags: string) =>
+    Array.from(
+      text.matchAll(new RegExp(pattern, flags)),
+      (match) => match.index,
+    );
+  const exact = find("gu");
+  const matches = exact.length > 0 ? exact : find("giu");
   const character = matches[occurrence - 1];
   if (character === undefined) {
     throw new Error(
