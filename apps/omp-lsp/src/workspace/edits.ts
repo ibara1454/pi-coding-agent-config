@@ -1,3 +1,4 @@
+import type { BigIntStats } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -52,6 +53,7 @@ interface EditOptions {
 interface Entry {
   kind: "file" | "directory" | "link";
   signature: string;
+  hardLink?: { identity: string; originalPath: string };
   content?: string;
 }
 
@@ -450,15 +452,41 @@ function operations(value: unknown): Operation[] {
 }
 
 /**
+ * Reads a regular file and preserves its original link name across virtual renames.
+ * @param file - Original path of the size-checked file.
+ * @param stat - Exact device, inode and link count from the same snapshot as the signature.
+ * @param signature - Metadata used to recheck the file before committing.
+ * @returns UTF-8 contents with physical identity when multiple links exist.
+ * @throws On read failure.
+ * @example Two links to one inode retain distinct original paths and share an identity.
+ */
+async function regularFileEntry(
+  file: string,
+  stat: BigIntStats,
+  signature: string,
+): Promise<Entry> {
+  return {
+    kind: "file",
+    signature,
+    ...(stat.nlink > 1
+      ? {
+          hardLink: { identity: `${stat.dev}:${stat.ino}`, originalPath: file },
+        }
+      : {}),
+    content: await fs.readFile(file, "utf8"),
+  };
+}
+
+/**
  * Captures a filesystem entry for later stale-state checks without following final symlinks.
  * @param file - Path whose lstat metadata and, for files, UTF-8 contents are read.
- * @returns A signature and entry data, or undefined for a missing path.
+ * @returns Entry data including device and inode for multiply linked files, or undefined if absent.
  * @throws For unsupported objects, nondirectory entries over 16 MiB, or other filesystem failures.
  * @example entry("/missing/a.ts") resolves to undefined when that path does not exist.
  */
 async function entry(file: string): Promise<Entry | undefined> {
   try {
-    const stat = await fs.lstat(file);
+    const stat = await fs.lstat(file, { bigint: true });
     let kind: Entry["kind"] | undefined;
     if (stat.isSymbolicLink()) {
       kind = "link";
@@ -470,7 +498,7 @@ async function entry(file: string): Promise<Entry | undefined> {
     if (!kind) {
       throw new Error(`Unsupported filesystem object: ${file}`);
     }
-    const signature = `${kind}:${stat.dev}:${stat.ino}:${stat.size}:${stat.mtimeMs}:${stat.ctimeMs}`;
+    const signature = `${kind}:${stat.dev}:${stat.ino}:${stat.size}:${stat.mtimeNs}:${stat.ctimeNs}`;
     if (kind === "directory") {
       return { kind, signature };
     }
@@ -480,7 +508,7 @@ async function entry(file: string): Promise<Entry | undefined> {
     if (kind === "link") {
       return { kind, signature: `${signature}:${await fs.readlink(file)}` };
     }
-    return { kind, signature, content: await fs.readFile(file, "utf8") };
+    return regularFileEntry(file, stat, signature);
   } catch (error) {
     if (missing(error)) {
       return undefined;
@@ -550,16 +578,14 @@ export async function directoryFiles(
  * Resolves a text target without changing its operation or the planner's alias map.
  * @param op - Validated text edits whose file is the requested document path.
  * @param existing - Virtual entry, permitting newly created paths without a disk realpath.
- * @param canonicalNames - Read-only canonical-file to requested-alias map for prior operations.
  * @returns Canonical operation retaining the requested document alias.
  * Reads filesystem realpaths; the caller owns applying the returned canonical alias.
- * @throws On filesystem errors or conflicting aliases for one canonical file.
+ * @throws On filesystem errors unless a missing target exists in the virtual plan.
  * @example A request for a symlink returns its target as file and the link as documentFile.
  */
 async function canonicalTextOperation(
   op: Extract<Operation, { kind: "text" }>,
   existing: Entry | undefined,
-  canonicalNames: ReadonlyMap<string, string>,
 ): Promise<Extract<Operation, { kind: "text" }>> {
   const documentFile = op.file;
   let file = documentFile;
@@ -569,12 +595,6 @@ async function canonicalTextOperation(
     if (!(missing(error) && existing)) {
       throw error;
     }
-  }
-  const priorName = canonicalNames.get(file);
-  if (priorName && priorName !== documentFile) {
-    throw new Error(
-      `Workspace edit addresses one file through conflicting aliases: ${priorName}, ${documentFile}`,
-    );
   }
   return file === documentFile ? op : { ...op, file, documentFile };
 }
@@ -628,12 +648,50 @@ function validateResourceSource(
   return true;
 }
 
+class TextTargets {
+  private readonly canonicalNames = new Map<string, string>();
+  private readonly hardLinks = new Map<
+    string,
+    { originalPath: string; documentFile: string }
+  >();
+  /**
+   * Registers a text target in this plan's canonical path and hard-link maps.
+   * @param op - Resolved operation retaining the requested document name.
+   * @param before - Virtual entry whose original path follows it through planned renames.
+   * @throws When distinct document names alias one canonical path or different links to one inode.
+   * @example After editing /a, editing its hard link /b rejects before either write.
+   */
+  register(
+    op: Extract<Operation, { kind: "text" }>,
+    before: Entry | undefined,
+  ): void {
+    const documentFile = op.documentFile ?? op.file;
+    const priorName = this.canonicalNames.get(op.file);
+    if (priorName && priorName !== documentFile) {
+      throw new Error(
+        `Workspace edit addresses one file through conflicting aliases: ${priorName}, ${documentFile}`,
+      );
+    }
+    this.canonicalNames.set(op.file, documentFile);
+    if (before?.hardLink) {
+      const { identity, originalPath } = before.hardLink;
+      const prior = this.hardLinks.get(identity);
+      if (prior && prior.originalPath !== originalPath) {
+        throw new Error(
+          `Workspace edit addresses one file through conflicting aliases: ${prior.documentFile}, ${documentFile}`,
+        );
+      }
+      this.hardLinks.set(identity, { originalPath, documentFile });
+    }
+  }
+}
+
 /**
  * Builds a virtual-filesystem edit plan and snapshots originals without writing disk.
  * @param edit - Untrusted workspace edit whose operations are validated in order.
  * @param options - Document snapshots and cancellation used to reject stale or unsafe edits.
  * @returns Planned changes and originals for the caller's locked recheck and commit.
- * @throws For invalid/stale edits, filesystem failures, cancellation, or size/traversal limits.
+ * @throws For conflicting aliases, invalid/stale edits, filesystem failures, cancellation, or size/traversal limits.
  * Snapshot text is limited to 64 MiB; directory iterators own their handles.
  * @example plan({ changes: {} }, { cwd: "/project" }) resolves with no changes and an empty originals map.
  */
@@ -885,21 +943,16 @@ async function plan(
       yield { file, entry: undefined };
     }
   }
-  const canonicalNames = new Map<string, string>();
+  const targets = new TextTargets();
   for (let op of operations(edit)) {
     options.signal?.throwIfAborted();
     if (op.kind === "text") {
-      const documentFile = op.file;
-      op = await canonicalTextOperation(
-        op,
-        await load(documentFile),
-        canonicalNames,
-      );
-      canonicalNames.set(op.file, documentFile);
+      op = await canonicalTextOperation(op, await load(op.file));
     }
     const before = await load(op.file);
     const label = path.relative(options.cwd, op.file) || op.file;
     if (op.kind === "text") {
+      targets.register(op, before);
       const planned = planTextEdit(op, before, label);
       if (planned) {
         virtual.set(op.file, planned.entry);
