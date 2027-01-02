@@ -60,11 +60,14 @@ function memoryFiles(initial: Record<string, string>) {
     }
     return Promise.resolve({
       dev: 1,
-      ino: hardLinks.get(file) ?? file.length,
-      nlink: hardLinks.has(file) ? 2 : 1,
+      ino: file.length,
       size: content?.content.length ?? 0,
+      mtimeMs: content?.revision ?? 0,
+      ctimeMs: content?.revision ?? 0,
       mtimeNs: content?.revision ?? 0,
       ctimeNs: content?.revision ?? 0,
+      nlink: hardLinks.has(file) ? 2 : 1,
+      ...(hardLinks.has(file) ? { ino: hardLinks.get(file) } : {}),
       isSymbolicLink: () => links.has(file),
       isDirectory: () => directories.has(file),
       isFile: () => files.has(file),
@@ -972,6 +975,59 @@ describe("resource operations", () => {
 
 describe("canonical document aliases and mutation-time snapshots", () => {
   describe("applyWorkspaceEdit", () => {
+    it.each([
+      ["preview", true],
+      ["apply", false],
+    ] as const)(
+      "should reject a hard-link overwrite without writes during %s even without a text edit on the overwritten path",
+      async (_, preview) => {
+        const fixture = memoryFiles({
+          "/project/a.ts": "abc",
+          "/project/b.ts": "abc",
+        });
+        fixture.hardLinks.set("/project/a.ts", 1);
+        fixture.hardLinks.set("/project/b.ts", 1);
+        const result = await applyWorkspaceEdit(
+          {
+            documentChanges: [
+              {
+                kind: "create",
+                uri: fileToUri("/project/a.ts"),
+                options: { overwrite: true },
+              },
+              {
+                textDocument: { uri: fileToUri("/project/b.ts") },
+                edits: [replacement(0, 1, "Y")],
+              },
+            ],
+          },
+          { cwd: "/project", preview },
+        );
+        expect(result.failureReason).toContain("conflicting aliases");
+        expect(fixture.writes).toEqual([]);
+      },
+    );
+
+    it("should edit a hard link when another link has an empty edit list", async () => {
+      const fixture = memoryFiles({
+        "/project/a.ts": "abc",
+        "/project/b.ts": "abc",
+      });
+      fixture.hardLinks.set("/project/a.ts", 1);
+      fixture.hardLinks.set("/project/b.ts", 1);
+      const result = await applyWorkspaceEdit(
+        {
+          changes: {
+            [fileToUri("/project/a.ts")]: [],
+            [fileToUri("/project/b.ts")]: [replacement(0, 1, "Y")],
+          },
+        },
+        { cwd: "/project" },
+      );
+      expect(result.applied).toBe(true);
+      expect(fixture.writes).toEqual(["/project/b.ts"]);
+    });
+
     it("should reject edits before any writes when a symlink resolves to another target's hard link", async () => {
       const fixture = memoryFiles({
         "/project/a.ts": "abc",

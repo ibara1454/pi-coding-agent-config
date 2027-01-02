@@ -1,4 +1,3 @@
-import type { BigIntStats } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -51,9 +50,9 @@ interface EditOptions {
 }
 
 interface Entry {
+  hardLink?: { identity: string; originalPath: string };
   kind: "file" | "directory" | "link";
   signature: string;
-  hardLink?: { identity: string; originalPath: string };
   content?: string;
 }
 
@@ -452,35 +451,9 @@ function operations(value: unknown): Operation[] {
 }
 
 /**
- * Reads a regular file and preserves its original link name across virtual renames.
- * @param file - Original path of the size-checked file.
- * @param stat - Exact device, inode and link count from the same snapshot as the signature.
- * @param signature - Metadata used to recheck the file before committing.
- * @returns UTF-8 contents with physical identity when multiple links exist.
- * @throws On read failure.
- * @example Two links to one inode retain distinct original paths and share an identity.
- */
-async function regularFileEntry(
-  file: string,
-  stat: BigIntStats,
-  signature: string,
-): Promise<Entry> {
-  return {
-    kind: "file",
-    signature,
-    ...(stat.nlink > 1
-      ? {
-          hardLink: { identity: `${stat.dev}:${stat.ino}`, originalPath: file },
-        }
-      : {}),
-    content: await fs.readFile(file, "utf8"),
-  };
-}
-
-/**
  * Captures a filesystem entry for later stale-state checks without following final symlinks.
  * @param file - Path whose lstat metadata and, for files, UTF-8 contents are read.
- * @returns Entry data including device and inode for multiply linked files, or undefined if absent.
+ * @returns A signature and entry data, or undefined for a missing path.
  * @throws For unsupported objects, nondirectory entries over 16 MiB, or other filesystem failures.
  * @example entry("/missing/a.ts") resolves to undefined when that path does not exist.
  */
@@ -498,7 +471,7 @@ async function entry(file: string): Promise<Entry | undefined> {
     if (!kind) {
       throw new Error(`Unsupported filesystem object: ${file}`);
     }
-    const signature = `${kind}:${stat.dev}:${stat.ino}:${stat.size}:${stat.mtimeNs}:${stat.ctimeNs}`;
+    const signature = `${kind}:${stat.dev}:${stat.ino}:${stat.nlink}:${stat.size}:${stat.mtimeNs}:${stat.ctimeNs}`;
     if (kind === "directory") {
       return { kind, signature };
     }
@@ -508,7 +481,7 @@ async function entry(file: string): Promise<Entry | undefined> {
     if (kind === "link") {
       return { kind, signature: `${signature}:${await fs.readlink(file)}` };
     }
-    return regularFileEntry(file, stat, signature);
+    return { kind, signature, content: await fs.readFile(file, "utf8") };
   } catch (error) {
     if (missing(error)) {
       return undefined;
@@ -648,42 +621,101 @@ function validateResourceSource(
   return true;
 }
 
-class TextTargets {
-  private readonly canonicalNames = new Map<string, string>();
-  private readonly hardLinks = new Map<
+/**
+ * Keeps the original link name with the virtual file across renames and truncation.
+ * @param file - Original path used to acquire the snapshot.
+ * @param snapshot - Disk entry whose signature starts with kind, device, inode and link count.
+ * @returns The snapshot with physical identity for multiply linked files, or the input unchanged.
+ * @example Two links to one inode retain distinct original paths and share an identity.
+ */
+function regularFileEntry(
+  file: string,
+  snapshot: Entry | undefined,
+): Entry | undefined {
+  if (snapshot?.kind !== "file") {
+    return snapshot;
+  }
+  const [, device, inode, links] = snapshot.signature.split(":");
+  return Number(links) > 1
+    ? {
+        ...snapshot,
+        hardLink: { identity: `${device}:${inode}`, originalPath: file },
+      }
+    : snapshot;
+}
+
+/**
+ * Tracks aliases for one plan without modifying the filesystem.
+ * @returns Operations that register text writes and plan creates against shared link identities.
+ * @example A fresh tracker permits the first write through either link to a file.
+ */
+function createWriteTargets() {
+  const canonicalNames = new Map<string, string>();
+  const hardLinks = new Map<
     string,
     { originalPath: string; documentFile: string }
   >();
   /**
-   * Registers a text target in this plan's canonical path and hard-link maps.
-   * @param op - Resolved operation retaining the requested document name.
+   * Registers a nonempty text edit in this plan's canonical path and hard-link maps.
+   * @param op - Resolved text operation retaining the requested document name.
    * @param before - Virtual entry whose original path follows it through planned renames.
    * @throws When distinct document names alias one canonical path or different links to one inode.
    * @example After editing /a, editing its hard link /b rejects before either write.
    */
-  register(
+  function registerText(
     op: Extract<Operation, { kind: "text" }>,
     before: Entry | undefined,
   ): void {
+    if (op.edits.length === 0) {
+      return;
+    }
     const documentFile = op.documentFile ?? op.file;
-    const priorName = this.canonicalNames.get(op.file);
+    const priorName = canonicalNames.get(op.file);
     if (priorName && priorName !== documentFile) {
       throw new Error(
         `Workspace edit addresses one file through conflicting aliases: ${priorName}, ${documentFile}`,
       );
     }
-    this.canonicalNames.set(op.file, documentFile);
+    canonicalNames.set(op.file, documentFile);
+    registerHardLink(documentFile, before);
+  }
+
+  /**
+   * Plans a validated create, retaining the original inode when truncating a file.
+   * @param file - Requested create path.
+   * @param before - Existing file for overwrite, or undefined for a fresh create.
+   * @returns Empty virtual file without writing to disk.
+   * @throws If a different link to this inode was already targeted.
+   * @example Overwriting /a registers its inode before a later edit of its link /b.
+   */
+  function create(file: string, before: Entry | undefined): Entry {
+    registerHardLink(file, before);
+    return { ...before, kind: "file", signature: "created", content: "" };
+  }
+
+  /**
+   * Records the original link used for writes to a multiply linked inode.
+   * @param documentFile - Requested path for conflict diagnostics.
+   * @param before - Virtual entry carrying the original link through renames.
+   * @throws If a different link was already registered for this inode.
+   * @example Renaming /a to /c permits another write through /c.
+   */
+  function registerHardLink(
+    documentFile: string,
+    before: Entry | undefined,
+  ): void {
     if (before?.hardLink) {
       const { identity, originalPath } = before.hardLink;
-      const prior = this.hardLinks.get(identity);
+      const prior = hardLinks.get(identity);
       if (prior && prior.originalPath !== originalPath) {
         throw new Error(
           `Workspace edit addresses one file through conflicting aliases: ${prior.documentFile}, ${documentFile}`,
         );
       }
-      this.hardLinks.set(identity, { originalPath, documentFile });
+      hardLinks.set(identity, { originalPath, documentFile });
     }
   }
+  return { registerText, create };
 }
 
 /**
@@ -691,7 +723,7 @@ class TextTargets {
  * @param edit - Untrusted workspace edit whose operations are validated in order.
  * @param options - Document snapshots and cancellation used to reject stale or unsafe edits.
  * @returns Planned changes and originals for the caller's locked recheck and commit.
- * @throws For conflicting aliases, invalid/stale edits, filesystem failures, cancellation, or size/traversal limits.
+ * @throws For invalid/stale edits, filesystem failures, cancellation, or size/traversal limits.
  * Snapshot text is limited to 64 MiB; directory iterators own their handles.
  * @example plan({ changes: {} }, { cwd: "/project" }) resolves with no changes and an empty originals map.
  */
@@ -718,7 +750,7 @@ async function plan(
     if (virtual.has(file)) {
       return virtual.get(file);
     }
-    const value = await entry(file);
+    const value = regularFileEntry(file, await entry(file));
     originals.set(file, value);
     if (value?.content) {
       snapshotBytes += Buffer.byteLength(value.content);
@@ -943,7 +975,7 @@ async function plan(
       yield { file, entry: undefined };
     }
   }
-  const targets = new TextTargets();
+  const targets = createWriteTargets();
   for (let op of operations(edit)) {
     options.signal?.throwIfAborted();
     if (op.kind === "text") {
@@ -952,7 +984,7 @@ async function plan(
     const before = await load(op.file);
     const label = path.relative(options.cwd, op.file) || op.file;
     if (op.kind === "text") {
-      targets.register(op, before);
+      targets.registerText(op, before);
       const planned = planTextEdit(op, before, label);
       if (planned) {
         virtual.set(op.file, planned.entry);
@@ -965,7 +997,7 @@ async function plan(
     }
     if (op.kind === "create") {
       await parents(op.file);
-      virtual.set(op.file, { kind: "file", signature: "created", content: "" });
+      virtual.set(op.file, targets.create(op.file, before));
       changes.push({ op, files: [op.file], summary: `Created ${label}` });
       continue;
     }
