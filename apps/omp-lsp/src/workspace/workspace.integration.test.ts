@@ -21,7 +21,7 @@ const filesystem: {
   stat: (file: string) => Promise<Stats>;
   lstat: (file: string) => Promise<Stats>;
   realpath: (file: string) => Promise<string>;
-  readFile: (file: string, encoding: "utf8") => Promise<string>;
+  readFile: (file: string, encoding?: "utf8") => Promise<string | Buffer>;
   writeFile: (file: string, content: string, encoding: "utf8") => Promise<void>;
 } = fs;
 const workspaces: LspWorkspace[] = [];
@@ -51,7 +51,9 @@ async function documentFixture(linter = false) {
   spyOn(filesystem, "stat").mockImplementation(async () => stat());
   spyOn(filesystem, "lstat").mockImplementation(async () => stat());
   spyOn(filesystem, "realpath").mockImplementation(async (target) => target);
-  spyOn(filesystem, "readFile").mockImplementation(async () => content);
+  spyOn(filesystem, "readFile").mockImplementation(async (_file, encoding) =>
+    encoding === "utf8" ? content : Buffer.from(content),
+  );
   spyOn(filesystem, "writeFile").mockImplementation((_file, text) => {
     content = text;
     return Promise.resolve();
