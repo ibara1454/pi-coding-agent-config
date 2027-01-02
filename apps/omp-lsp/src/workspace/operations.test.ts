@@ -88,6 +88,19 @@ function mockEditorConfigFiles(files: Readonly<Record<string, string>>) {
 }
 
 describe("resolvePosition", () => {
+  it.each([
+    ["const caféFoo = Foo;", "Foo", { line: 0, character: 16 }],
+    ["const İstanbul = X;", "x", { line: 0, character: 17 }],
+    ["𐐀Foo Foo", "Foo", { line: 0, character: 6 }],
+    ["café\u0301 café", "café", { line: 0, character: 6 }],
+    ["a+b a.b", "a.b", { line: 0, character: 4 }],
+  ])(
+    "should return the original UTF-16 column in %s for %s",
+    (text, symbol, expected) => {
+      expect(resolvePosition(text, 1, symbol)).toEqual(expected);
+    },
+  );
+
   it("should select the requested whole-identifier occurrence using UTF-16 columns", () => {
     expect(resolvePosition("\u{1f600} foobar foo + foo", 1, "foo#2")).toEqual({
       line: 0,
