@@ -36,7 +36,7 @@ const filesystem: {
  * @example memoryFiles({ "/project/a.ts": "old" }).changeWhileQueued("/project/a.ts", "host")
  * makes a queued workspace edit reject without overwriting "host".
  */
-function memoryFiles(initial: Record<string, string>) {
+function memoryFiles(initial: Record<string, string | Buffer>) {
   const files = new Map(
     Object.entries(initial).map(([file, content]) => [
       file,
@@ -61,7 +61,7 @@ function memoryFiles(initial: Record<string, string>) {
     return Promise.resolve({
       dev: 1,
       ino: file.length,
-      size: content?.content.length ?? 0,
+      size: content ? Buffer.byteLength(content.content) : 0,
       mtimeMs: content?.revision ?? 0,
       ctimeMs: content?.revision ?? 0,
       isSymbolicLink: () => links.has(file),
@@ -96,7 +96,10 @@ function memoryFiles(initial: Record<string, string>) {
       },
     });
   });
-  spyOn(fs, "readFile").mockImplementation(((file: unknown) => {
+  spyOn(fs, "readFile").mockImplementation(((
+    file: unknown,
+    encoding?: string,
+  ) => {
     const value = files.get(String(file));
     if (!value) {
       return Promise.reject(
@@ -105,7 +108,10 @@ function memoryFiles(initial: Record<string, string>) {
         }),
       );
     }
-    return Promise.resolve(value.content);
+    const bytes = Buffer.from(value.content);
+    return Promise.resolve(
+      encoding === "utf8" ? bytes.toString("utf8") : bytes,
+    );
   }) as typeof fs.readFile);
   spyOn(fs, "writeFile").mockImplementation((file, content) => {
     const name = String(file);
@@ -298,6 +304,70 @@ describe("applyTextEdits", () => {
 
 describe("snapshot mutations", () => {
   describe("applyWorkspaceEdit", () => {
+    it.each([
+      ["preview", true],
+      ["apply", false],
+    ] as const)(
+      "should reject the entire batch during %s when a later text target contains invalid UTF-8",
+      async (_mode, preview) => {
+        const fixture = memoryFiles({
+          "/project/a.ts": "old",
+          "/project/b.ts": Buffer.from("616263ff", "hex"),
+        });
+        const result = await applyWorkspaceEdit(
+          {
+            changes: {
+              [fileToUri("/project/a.ts")]: [replacement(0, 1, "x")],
+              [fileToUri("/project/b.ts")]: [replacement(0, 1, "y")],
+            },
+          },
+          { cwd: "/project", preview },
+        );
+        expect(result.applied).toBe(false);
+        expect(result.failureReason).toContain("UTF-8");
+        expect(result.changes).toEqual([]);
+        expect(fixture.writes).toEqual([]);
+        expect(fixture.files.get("/project/a.ts")?.content).toBe("old");
+        expect(fixture.files.get("/project/b.ts")?.content).toEqual(
+          Buffer.from("616263ff", "hex"),
+        );
+      },
+    );
+
+    it("should preserve the UTF-8 BOM when editing the following character", async () => {
+      const file = "/project/a.ts";
+      const fixture = memoryFiles({ [file]: Buffer.from("efbbbf6162", "hex") });
+      const result = await applyWorkspaceEdit(
+        { changes: { [fileToUri(file)]: [replacement(1, 2, "x")] } },
+        { cwd: "/project" },
+      );
+      expect(result.applied).toBe(true);
+      expect(fixture.files.get(file)?.content).toBe("\uFEFFxb");
+    });
+
+    it("should preserve invalid UTF-8 bytes when renaming a binary file", async () => {
+      const source = "/project/a.bin";
+      const target = "/project/b.bin";
+      const fixture = memoryFiles({ [source]: Buffer.from("616263ff", "hex") });
+      const result = await applyWorkspaceEdit(
+        {
+          documentChanges: [
+            {
+              kind: "rename",
+              oldUri: fileToUri(source),
+              newUri: fileToUri(target),
+            },
+          ],
+        },
+        { cwd: "/project" },
+      );
+      expect(result.applied).toBe(true);
+      expect(fixture.files.has(source)).toBe(false);
+      expect(fixture.files.get(target)?.content).toEqual(
+        Buffer.from("616263ff", "hex"),
+      );
+    });
+
     it("should reject stale server versions before changing disk", async () => {
       const documentTextEndOffset = 3;
       const fixture = memoryFiles({ "/project/a.ts": "old" });

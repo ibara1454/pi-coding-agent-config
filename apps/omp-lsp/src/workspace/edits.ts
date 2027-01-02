@@ -1,6 +1,8 @@
+import { isUtf8 } from "node:buffer";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import { withFileMutationQueue } from "@earendil-works/pi-coding-agent";
 import type { Position, TextEdit } from "vscode-languageserver-protocol";
 
@@ -52,7 +54,7 @@ interface EditOptions {
 interface Entry {
   kind: "file" | "directory" | "link";
   signature: string;
-  content?: string;
+  content?: string | Buffer;
 }
 
 type Operation =
@@ -450,9 +452,21 @@ function operations(value: unknown): Operation[] {
 }
 
 /**
+ * Reads a file without substituting replacement characters or stripping a BOM.
+ * @param file - Path to the workspace file.
+ * @returns UTF-8 text or the original bytes if decoding would lose data.
+ * @throws On filesystem read failures.
+ * @example A file containing 61 ff returns a Buffer with both bytes intact.
+ */
+async function readContent(file: string): Promise<string | Buffer> {
+  const bytes = await fs.readFile(file);
+  return isUtf8(bytes) ? bytes.toString("utf8") : bytes;
+}
+
+/**
  * Captures a filesystem entry for later stale-state checks without following final symlinks.
- * @param file - Path whose lstat metadata and, for files, UTF-8 contents are read.
- * @returns A signature and entry data, or undefined for a missing path.
+ * @param file - Path whose lstat metadata and, for files, contents are read.
+ * @returns A signature and entry data, retaining non-UTF-8 files as raw bytes, or undefined for a missing path.
  * @throws For unsupported objects, nondirectory entries over 16 MiB, or other filesystem failures.
  * @example entry("/missing/a.ts") resolves to undefined when that path does not exist.
  */
@@ -480,7 +494,7 @@ async function entry(file: string): Promise<Entry | undefined> {
     if (kind === "link") {
       return { kind, signature: `${signature}:${await fs.readlink(file)}` };
     }
-    return { kind, signature, content: await fs.readFile(file, "utf8") };
+    return { kind, signature, content: await readContent(file) };
   } catch (error) {
     if (missing(error)) {
       return undefined;
@@ -634,7 +648,7 @@ function validateResourceSource(
  * @param options - Document snapshots and cancellation used to reject stale or unsafe edits.
  * @returns Planned changes and originals for the caller's locked recheck and commit.
  * @throws For invalid/stale edits, filesystem failures, cancellation, or size/traversal limits.
- * Snapshot text is limited to 64 MiB; directory iterators own their handles.
+ * Snapshot content is limited to 64 MiB; directory iterators own their handles.
  * @example plan({ changes: {} }, { cwd: "/project" }) resolves with no changes and an empty originals map.
  */
 async function plan(
@@ -652,7 +666,7 @@ async function plan(
    * Loads one original entry into the virtual plan, reusing any prior virtual state.
    * @param file - Path used as the snapshot/cache key.
    * @returns The current virtual entry or undefined for a missing/deleted path.
-   * @throws On entry-read failures or when accumulated UTF-8 snapshot bytes exceed 64 MiB.
+   * @throws On entry-read failures or when accumulated snapshot bytes exceed 64 MiB.
    * This plan-owned acquisition operation updates originals, virtual, and the snapshot byte count.
    * @example Loading a missing path records undefined in originals and virtual without creating it.
    */
@@ -756,7 +770,7 @@ async function plan(
    * @param label - Workspace-relative path used in diagnostics and summaries.
    * @returns Updated entry and change, or undefined for empty or unchanged edits.
    * Reads planning snapshots without modifying them or the caller's virtual state.
-   * @throws For non-file targets, stale snapshots or versions, or invalid text edits.
+   * @throws For non-file targets, invalid UTF-8, stale snapshots or versions, or invalid text edits.
    * @example Replacing "old" with "new" returns entry.content "new" and a change with before "old".
    */
   const planTextEdit = (
@@ -767,8 +781,11 @@ async function plan(
     if (op.edits.length === 0) {
       return;
     }
-    if (before?.kind !== "file" || before.content === undefined) {
+    if (before?.kind !== "file") {
       throw new Error(`Text edit target not regular file: ${op.file}`);
+    }
+    if (typeof before.content !== "string") {
+      throw new Error(`Text edit target is not valid UTF-8: ${label}`);
     }
     const snapshot = options.documents?.get(op.documentFile ?? op.file);
     const live = options.document?.(op.documentFile ?? op.file);
@@ -1034,7 +1051,7 @@ async function restoreTextEdits(
       continue;
     }
     try {
-      if ((await fs.readFile(previous.op.file, "utf8")) !== previous.after) {
+      if ((await readContent(previous.op.file)) !== previous.after) {
         throw new Error("content changed after edit");
       }
       await fs.writeFile(previous.op.file, previous.before, "utf8");
@@ -1066,7 +1083,7 @@ async function inspectFailedMutationEffects(
     const current = await entry(op.file);
     const before =
       op.kind === "text" ? change.before : originals.get(op.file)?.content;
-    if (current?.content !== before) {
+    if (!isDeepStrictEqual(current?.content, before)) {
       result.changes.push({
         kind: op.kind === "text" ? "edit" : "create",
         file: op.file,
@@ -1151,7 +1168,7 @@ async function assertOriginalsUnchanged(
     const current = await entry(file);
     if (
       original?.signature !== current?.signature ||
-      original?.content !== current?.content
+      !isDeepStrictEqual(original?.content, current?.content)
     ) {
       throw new Error(
         `File changed while waiting to apply workspace edit: ${file}`,
