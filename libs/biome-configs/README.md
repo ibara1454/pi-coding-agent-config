@@ -54,10 +54,6 @@ value.
 Use module-level helpers instead of `private` or `#` methods. Private fields
 remain allowed.
 
-## [use-should-test-title](src/use-should-test-title.grit)
-
-Start literal `test`/`it` titles with `should ` and name the expected behavior.
-
 ## [use-undefined](src/use-undefined.grit)
 
 Use `undefined` for absent values and types.
