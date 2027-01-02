@@ -90,7 +90,9 @@ function mockEditorConfigFiles(files: Readonly<Record<string, string>>) {
 describe("resolvePosition", () => {
   it.each([
     ["const caféFoo = Foo;", "Foo", { line: 0, character: 16 }],
+    ["caféFoo Foo Foo", "Foo#2", { line: 0, character: 12 }],
     ["const İstanbul = X;", "x", { line: 0, character: 17 }],
+    ["X İstanbul X", "x#2", { line: 0, character: 11 }],
     ["𐐀Foo Foo", "Foo", { line: 0, character: 6 }],
     ["café\u0301 café", "café", { line: 0, character: 6 }],
     ["a+b a.b", "a.b", { line: 0, character: 4 }],

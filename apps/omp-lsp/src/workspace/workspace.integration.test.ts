@@ -133,25 +133,6 @@ describe("LspWorkspace.afterMutation", () => {
 });
 
 describe("LspWorkspace.execute", () => {
-  it("should send the standalone symbol position when a Unicode identifier contains the rename target", async () => {
-    const { workspace, request } = await documentFixture();
-    await filesystem.writeFile(file, "const caféFoo = Foo;", "utf8");
-    request.mockResolvedValue({ changes: {} });
-    await workspace.execute({
-      action: "rename",
-      file,
-      line: 1,
-      symbol: "Foo",
-      // biome-ignore lint/style/useNamingConvention: LSP tool schema preserves the external new_name argument.
-      new_name: "Bar",
-    });
-    expect(request).toHaveBeenCalledWith(
-      "textDocument/rename",
-      expect.objectContaining({ position: { line: 0, character: 16 } }),
-      expect.anything(),
-    );
-  });
-
   it("should preview a file rename when server snapshots agree on content despite different document versions", async () => {
     const { workspace, request, server, loaded, stat, content } =
       await documentFixture();
